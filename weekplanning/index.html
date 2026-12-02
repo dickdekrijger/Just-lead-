@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JUST.LEAD Weekplanning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --jl-line:#0a0a0b38; --jl-field:#0a0a0b66;
+  --jl-gray-200:#e9e9e9;
+  /* JUST.LEAD brandkit. Layout: kop, de regel in één blok, dan de tabel per klant, dan het totaal. */
+  --jl-black:#0a0a0b; --jl-white:#ffffff; --jl-orange:#ff5a1f;
+  --jl-gray-100:#f3f3f3; --jl-gray-600:#6b6b6b; --jl-gray-800:#3a3a3a;
+  --jl-hairline:#0a0a0b1a; --jl-on-black-text-70:#ffffffb3;
+  --jl-radius-card:20px; --jl-radius-tile:16px; --jl-radius-pill:999px;
+  --font-sans:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ok:#1E6B45; --ok-bg:#E2F1E8; --bad:#A3241B; --bad-bg:#FAE3E1; --warn:#7A5000; --warn-bg:#FBEFD5;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--jl-white);color:var(--jl-gray-800);font-family:var(--font-sans);font-size:16px;line-height:1.55}
+.wrap{max-width:1360px;margin:0 auto;padding:40px clamp(16px,3vw,56px) 64px;display:grid;gap:24px}
+.kicker{font-size:14px;font-weight:500;color:var(--jl-black);display:flex;gap:8px;align-items:center}
+.kicker svg{width:14px;height:14px}
+h1{font-size:clamp(34px,4.6vw,60px);font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.03em;line-height:1;margin:8px 0 0;color:var(--jl-black);text-wrap:balance}
+h1 em{font-style:italic;font-weight:800;color:transparent;-webkit-text-stroke:max(1.5px,.026em) var(--jl-black)}
+h2{font-size:clamp(22px,2.2vw,30px);font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.03em;line-height:1.05;margin:0 0 12px;color:var(--jl-black)}
+.lead{font-size:clamp(17px,1.5vw,21px);font-weight:500;letter-spacing:-.018em;line-height:1.3;margin:12px 0 0;max-width:62ch}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--jl-gray-100);border-radius:var(--jl-radius-tile);padding:18px}
+.tile.or{background:var(--jl-orange)}
+.tile .v{font-size:34px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.03em;line-height:1.05;color:var(--jl-black);font-variant-numeric:tabular-nums}
+.tile .l{font-size:14px;color:var(--jl-gray-800)}
+.tile.or .l{color:var(--jl-black)}
+.card{border:1px solid var(--jl-hairline);border-radius:var(--jl-radius-card);padding:24px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--jl-hairline);vertical-align:top}
+th{font-size:13px;font-weight:500;color:var(--jl-gray-600)}
+th.grp{color:var(--jl-black);font-weight:600;border-bottom:1.5px solid var(--jl-black)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--jl-black);font-weight:600}
+td .who{display:block;font-size:13px;color:var(--jl-gray-600)}
+tfoot td{font-weight:600;color:var(--jl-black);border-top:1.5px solid var(--jl-black);border-bottom:0}
+.sep{border-left:1px solid var(--jl-hairline)}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:1px 10px;border-radius:var(--jl-radius-pill);font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.note{font-size:13.5px;color:var(--jl-gray-600);margin-top:12px}
+.dark{background:var(--jl-black);color:var(--jl-on-black-text-70);border-radius:var(--jl-radius-card);padding:24px}
+.dark h2{color:var(--jl-white)}
+.dark b{color:var(--jl-white)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.cmp .v{font-size:40px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.03em;line-height:1.05;color:var(--jl-white);font-variant-numeric:tabular-nums}
+.cmp .v.or{color:var(--jl-orange)}
+ul{margin:8px 0 0;padding-left:20px} li{margin:4px 0}
+@media (max-width:760px){.rule,.cmp{grid-template-columns:1fr}}
+.who{display:block;font-size:13px;color:var(--jl-gray-600)}
+.tlsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.tlsum{grid-template-columns:1fr}}
+.wk{display:grid;grid-template-columns:110px repeat(5,minmax(0,1fr));gap:6px;font-size:13.5px}
+.wk .h{font-weight:500;color:var(--jl-gray-600);font-size:13px;padding:4px 2px}
+.wk .c{border-radius:12px;padding:8px 10px;min-height:54px;background:var(--jl-gray-100)}
+.wk .c b{display:block;font-size:14px}
+.wk .c.k{background:var(--jl-white);border:1.5px solid var(--jl-black)}
+.wk .c.k2{background:var(--jl-orange)}
+.wk .c.x{background:repeating-linear-gradient(135deg,var(--jl-gray-100) 0 8px,#e9e9e9 8px 16px);color:var(--jl-gray-600)}
+.wk .c small{display:block;color:var(--jl-gray-600);font-size:12px}
+.wk .c.k2 small{color:var(--jl-black)}
+@media (max-width:760px){.wk{grid-template-columns:70px repeat(5,minmax(80px,1fr));overflow-x:auto}}
+.tlb{border:1px solid var(--jl-line);border-radius:var(--jl-radius-card);overflow:hidden}
+.tlb .hd{background:var(--jl-black);color:var(--jl-white);padding:16px 24px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.tlb .hd h2{color:var(--jl-white);margin:0}
+.tlb .hd span{color:var(--jl-on-black-text-70);font-size:14px}
+.kl{padding:18px 24px;border-top:1px solid var(--jl-hairline)}
+.kl:first-of-type{border-top:0}
+.kl .kh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}
+.kl .kh b{font-size:18px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.02em;color:var(--jl-black)}
+.kl .kh span{font-size:13.5px;color:var(--jl-gray-600)}
+.g{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));gap:4px;font-size:13px;align-items:center}
+.g .dh{font-size:12.5px;color:var(--jl-gray-600);font-weight:500;text-align:center}
+.g .who{font-weight:500;color:var(--jl-black);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .who small{display:block;font-weight:400;color:var(--jl-gray-600);font-size:12px}
+.g .day{display:grid;grid-template-columns:1fr;height:30px}
+.g .dd{border-radius:7px;background:var(--jl-gray-100)}
+.g .dd.tl{background:var(--jl-black)}
+.g .dd.pm{background:var(--jl-orange)}
+.g .dd.x{background:repeating-linear-gradient(135deg,var(--jl-gray-100) 0 5px,#e0e0e0 5px 10px)}
+.g .dd.alt{background:repeating-linear-gradient(90deg,#0a0a0b 0 6px,#e9e9e9 6px 12px)}
+.g .dd.fx{background:transparent;border:1.5px dashed var(--jl-orange)}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--jl-gray-600)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:22px;height:14px;border-radius:5px}
+@media (max-width:760px){.g{grid-template-columns:96px repeat(5,minmax(38px,1fr))}.kl{padding:14px}}
+.wkr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:20px 24px}
+.wkr .dh{font-size:13px;font-weight:500;color:var(--jl-gray-600);margin-bottom:6px}
+.cel{border-radius:var(--jl-radius-tile);padding:14px;min-height:110px;display:flex;flex-direction:column;gap:4px;background:var(--jl-gray-100)}
+.cel b{font-size:17px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.02em;line-height:1.1;color:var(--jl-black)}
+.cel small{font-size:13px;color:var(--jl-gray-800);line-height:1.35}
+.cel.kl{background:var(--jl-orange)}
+.cel.kl small{color:var(--jl-black)}
+.cel.fx{background:var(--jl-white);border:1.5px dashed var(--jl-black)}
+.cel.el{background:repeating-linear-gradient(135deg,var(--jl-gray-100) 0 8px,#e9e9e9 8px 16px)}
+.cel.el b,.cel.in b{color:var(--jl-gray-800)}
+.pmflex{padding:0 24px 20px;font-size:13.5px;color:var(--jl-gray-600)}
+@media (max-width:760px){.wkr{grid-template-columns:1fr 1fr}.cel{min-height:0}}
+.cel.gz{background:var(--jl-black)}
+.cel.gz b{color:var(--jl-white)} .cel.gz small{color:var(--jl-on-black-text-70)}
+.flag{font-size:12.5px;font-weight:500;padding:1px 9px;border-radius:999px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.okf{font-size:12.5px;font-weight:500;padding:1px 9px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rules .tile h3{margin:0 0 6px;font-size:18px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.02em;color:var(--jl-black)}
+.rules .tile p{margin:0;font-size:14px;line-height:1.45}
+.rules .tile.or p{color:var(--jl-black)}
+.rules .tile.dk{background:var(--jl-black);color:var(--jl-on-black-text-70)} .rules .tile.dk h3{color:var(--jl-white)}
+@media (max-width:760px){.rules{grid-template-columns:1fr}}
+.ladder{background:var(--jl-gray-100);border-radius:var(--jl-radius-card);padding:24px;display:grid;gap:14px}
+.ladder .tt{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.ladder .tt span{font-size:13.5px;color:var(--jl-gray-600)}
+.lg2{display:grid;grid-template-columns:130px repeat(5,minmax(0,1fr));gap:8px;align-items:center}
+.lg2 .fee{font-size:clamp(22px,2.6vw,34px);font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.03em;color:var(--jl-black);text-align:center;line-height:1}
+.lg2 .fee small{display:block;font-size:12.5px;font-weight:400;letter-spacing:0;color:var(--jl-gray-600);margin-top:4px}
+.lg2 .rl{font-size:14px;font-weight:500;color:var(--jl-black)}
+.lg2 .rl small{display:block;font-weight:400;color:var(--jl-gray-600);font-size:12.5px}
+.blocks{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.blocks i{width:clamp(12px,1.8vw,22px);height:clamp(28px,3.4vw,40px);border-radius:999px 999px 6px 6px;background:var(--jl-black)}
+.blocks.pm i{background:var(--jl-orange)}
+.lg2 .tot{text-align:center;font-weight:600;color:var(--jl-black);font-size:15px;border-top:1.5px solid var(--jl-black);padding-top:8px}
+.lg2 .col15{background:var(--jl-white);border-radius:12px}
+@media (max-width:700px){.lg2{grid-template-columns:84px repeat(5,minmax(0,1fr))}.blocks i{width:9px;height:22px}}
+.rules{gap:28px 32px;padding:4px 0}
+.rule-i{display:flex;gap:14px;align-items:flex-start}
+.rule-i h3{margin:2px 0 4px;font-size:18px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.02em;color:var(--jl-black)}
+.rule-i p{margin:0;font-size:14.5px;line-height:1.5;color:var(--jl-gray-800);max-width:42ch}
+.badge{flex:none;width:48px;height:48px;border-radius:50%;background:var(--jl-orange);display:grid;place-items:center}
+.badge svg{width:24px;height:24px;fill:none;stroke:var(--jl-black);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sub{font-size:13px;font-weight:500;color:var(--jl-gray-600);margin:2px 0 6px}
+.wg{border-collapse:separate;border-spacing:4px;width:100%;font-size:14px;min-width:760px}
+.wg th{font-size:13px;font-weight:500;color:var(--jl-gray-600);text-align:center;padding:4px;border:0}
+.wg th:first-child{text-align:left}
+.wg td{padding:8px 8px;border:0;border-radius:10px;text-align:center;white-space:nowrap}
+.wg td.nm{text-align:left;padding-left:2px;color:var(--jl-gray-800)}
+.wg tr.tl td.nm{font-weight:600;color:var(--jl-black)}
+.wg tr.gap td{padding:6px}
+.wg td.v{background:#BFE8C9;color:var(--jl-black)}
+.wg td.f{background:#CFE6F7;color:var(--jl-black)}
+.wg td.x{color:var(--jl-gray-400)}
+.wg td.e{background:var(--jl-gray-100)}
+.wg th.fl,.wg td.fl{border-left:0}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--jl-gray-600)}
+.leg span{display:inline-flex;gap:6px;align-items:center}
+.leg i{display:inline-block;width:18px;height:12px;border-radius:4px}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media (max-width:980px){.two{grid-template-columns:1fr}}
+.btn-t{border:1.5px solid var(--jl-black);background:var(--jl-white);border-radius:999px;padding:7px 16px;font-weight:500;cursor:pointer;color:var(--jl-black)}
+.btn-t:hover{background:var(--jl-gray-100)}
+.btn-t:focus-visible{outline:2px solid var(--jl-black);outline-offset:3px}
+.hide{display:none!important}
+.team{border:1px solid var(--jl-line);border-radius:var(--jl-radius-card);overflow:hidden}
+.team .th{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--jl-black)}
+.team .th h3{margin:0;color:var(--jl-white);font-size:24px;font-weight:600;font-variation-settings:"wdth" 90;letter-spacing:-.03em}
+.team .th h3 small{font-size:13px;font-weight:400;color:var(--jl-on-black-text-70);letter-spacing:0;margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--jl-ink-900);border:1px solid #ffffff29;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--jl-white);white-space:nowrap}
+.chip b{color:var(--jl-white);font-weight:600}
+.chip span{color:var(--jl-on-black-text-70)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;border:1.5px solid var(--jl-black)}
+.chip .dot{border-color:#fff}
+.tg{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;font-size:14px;min-width:880px}
+.tg col.c0{width:150px}
+.tg th{font-size:12.5px;font-weight:500;color:var(--jl-gray-600);text-align:left;padding:2px 10px;border:0}
+.tg td{border:0;padding:0;height:46px;vertical-align:middle}
+.tg .who{padding-left:8px;line-height:1.2}
+.tg .who b{display:block;font-size:14.5px;color:var(--jl-black)}
+.tg .who small{font-size:12px;color:var(--jl-gray-600)}
+.tg tr.lead .who b{font-size:16px}
+.c{min-height:42px;border-radius:24px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:4px 14px;font-size:14px;line-height:1.2;color:var(--jl-black);white-space:normal}
+.c.v{background:var(--jl-orange)}
+.c.in{background:#FFD3C2;color:var(--jl-black)}
+.c.fx{background:var(--jl-orange);border:1.5px dashed var(--jl-black)}
+.c.no{background:var(--jl-gray-100)}
+.c.emp{background:transparent}
+.tg tr.lead td{border-bottom:0}
+.sep td{height:1px;padding:0}
+.sep td div{height:1px;background:var(--jl-hairline)}
+</style><style>
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.wkn{display:flex;align-items:center;gap:8px}
+.wkn .lbl{font-weight:600;font-size:18px;color:var(--jl-black);min-width:230px;text-align:center;font-variant-numeric:tabular-nums}
+.b{border:1.5px solid var(--jl-black);background:var(--jl-white);border-radius:999px;padding:6px 14px;font-weight:500;cursor:pointer;color:var(--jl-black);font-size:14px}
+.b:hover{background:var(--jl-gray-100)}
+.b.fill{background:var(--jl-black);color:var(--jl-white)}
+.b.or{background:var(--jl-orange);border-color:var(--jl-orange)}
+.b.sm{padding:3px 11px;font-size:13px}
+.b[disabled]{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--jl-black);outline-offset:3px}
+.sync{font-size:13px;color:var(--jl-gray-600);display:flex;gap:6px;align-items:center}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--jl-gray-200)} .sd.on{background:var(--ok)} .sd.local{background:var(--warn)}
+.occ{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr)) minmax(0,1fr);gap:6px;padding:0 18px;min-width:880px}
+.occ .o{border-radius:999px;text-align:center;font-size:13px;font-weight:600;padding:5px 0;background:var(--jl-gray-100);color:var(--jl-black);font-variant-numeric:tabular-nums}
+.occ .o.full{background:var(--bad-bg);color:var(--bad)} .occ .o.busy{background:var(--warn-bg);color:var(--warn)}
+.occ .o small{font-weight:400;color:inherit;opacity:.8}
+.c.pick{background:transparent;border:1.5px dashed var(--jl-line);color:var(--jl-gray-400);cursor:pointer;justify-content:center}
+.c.pick:hover{border-color:var(--jl-black);color:var(--jl-black)}
+.c.pick[disabled]{cursor:not-allowed;opacity:.5}
+.c.fx{cursor:pointer}
+.fxw{display:grid;gap:4px}
+.c.half{min-height:28px;font-size:12px;padding:2px 10px}
+.sd.ro{background:var(--bad)}
+.robar{background:var(--bad-bg);color:var(--bad);border-radius:var(--jl-radius-tile);padding:12px 16px;font-size:14px}
+.c.ex{background:var(--jl-orange);color:var(--jl-black);padding:0 14px;box-shadow:inset 0 0 0 2px var(--jl-black)}
+.c.ex.req{background:var(--jl-white);color:var(--jl-black);border:1.5px solid var(--jl-black);box-shadow:none}
+button.c{width:100%;font:inherit;font-size:14px;font-weight:400;line-height:1.2;text-align:left;border:0}
+button.c.fx{border:1.5px dashed var(--jl-black)}
+button.c.pick{border:1.5px dashed var(--jl-line)}
+.who .act{margin-top:4px}
+.panel{border:1px solid var(--jl-line);border-radius:var(--jl-radius-card);padding:20px;display:grid;gap:12px}
+.dpick{display:flex;flex-wrap:wrap;gap:6px}
+.req{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--jl-hairline);font-size:14px}
+.req .rg{flex:1;min-width:200px}
+.st{display:inline-block;font-size:12.5px;font-weight:500;padding:1px 10px;border-radius:999px}
+.st.ok{background:#22A05A;color:#fff} .st.wait{background:var(--warn-bg);color:var(--warn)} .st.no{background:var(--bad-bg);color:var(--bad)}
+.vk{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--jl-black);cursor:pointer}
+.vk input{width:22px;height:22px;accent-color:#22A05A;cursor:pointer}
+details.panel summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:"+";margin-left:auto;font-size:24px;font-weight:500;color:var(--jl-black);width:36px;height:36px;border:1.5px solid var(--jl-black);border-radius:50%;display:grid;place-items:center}
+details.panel[open] summary::after{content:"\2212"}
+details.panel summary:focus-visible{outline:2px solid var(--jl-black);outline-offset:4px;border-radius:12px}
+.c.off{background:repeating-linear-gradient(135deg,#fff 0 6px,#f0f0f0 6px 12px);border:1.5px solid var(--jl-gray-600);color:var(--jl-gray-600)}
+.hf{font-size:12.5px;opacity:.85}
+.occd{font-size:22px;font-weight:600;font-variation-settings:'wdth' 90;letter-spacing:-.03em;line-height:1.05;color:var(--jl-black)}
+.occdt{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--jl-gray-600);margin-top:2px}
+.c.v.pmv{box-shadow:inset 0 0 0 1.5px var(--jl-black)}
+select.b{font-family:inherit;max-width:100%}
+@media (max-width:760px){
+  .wrap{padding:20px 14px 48px;gap:16px}
+  .top{align-items:flex-start}
+  .top>div:last-child{justify-items:start!important;width:100%}
+  .wkn{width:100%;justify-content:space-between}
+  .wkn .lbl{min-width:0;flex:1;font-size:15px}
+  .sync{flex-wrap:wrap}
+  .occ{min-width:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0}
+  .occ>div:first-child,.occ>div:last-child{display:none}
+  .occd{font-size:12.5px;letter-spacing:-.01em}
+  .occdt{font-size:11px}
+  .team .th{padding:14px}
+  .team .th h3{font-size:20px}
+  .tg{min-width:0;border-spacing:0;table-layout:auto}
+  .tg colgroup,.tg thead,.tg tr.sep{display:none}
+  .tg tbody,.tg tr,.tg td{display:block}
+  .tg tr{padding:14px 0;border-bottom:1px solid var(--jl-line)}
+  .tg tr:last-child{border-bottom:0}
+  .tg td{height:auto;padding:3px 0}
+  .tg td:empty,.tg td:has(.c.no){display:none}
+  .tg td[data-d]::before{content:attr(data-d);display:block;font-size:12.5px;font-weight:500;color:var(--jl-gray-600);margin:6px 0 3px}
+  .tg td.who{padding:0 0 4px}
+  .tg td.who b{font-size:18px}
+  .tg tr.lead .who b{font-size:20px}
+  .c{font-size:15px;min-height:44px}
+  button.c{font-size:15px}
+  .b.sm{font-size:14px;padding:6px 14px}
+  .tbl{overflow-x:visible}
+  .tile ul{padding-left:18px}
+}
+[data-view]{display:none}
+[data-view="lt"]{display:inline-block}
+body.tl [data-view="plan"],body.lt [data-view="plan"]{display:inline-block}
+body.lt .wkn{display:none}
+#tlview,#ltview{display:none}
+body.tl #tlview,body.lt #ltview{display:grid;gap:16px}
+body.tl .plan-only,body.lt .plan-only{display:none!important}
+.wrap>*,#ltview>*,#tlview>*{min-width:0}
+.ltwrap{overflow-x:auto;border:1px solid var(--jl-line);border-radius:var(--jl-radius-card);padding:14px 4px 14px 14px}
+.ltt{border-collapse:separate;border-spacing:0 3px;font-size:13px}
+.ltt th{font-weight:500;color:var(--jl-gray-600);text-align:center;padding:0 6px 6px;font-size:12px;white-space:nowrap;border-left:1px solid var(--jl-hairline)}
+.ltt th b{display:block;color:var(--jl-black);font-size:13px}
+.ltt th.cur b{color:var(--jl-orange)}
+.ltt td{padding:0;border:0;vertical-align:middle}
+.ltt td.nm{position:sticky;left:0;background:#fff;padding-right:14px;white-space:nowrap;font-weight:500;color:var(--jl-black);z-index:1}
+.ltt td.nm small{color:var(--jl-gray-600);font-weight:400;margin-left:6px}
+.ltt td.wkc{border-left:1px solid var(--jl-hairline)}
+.ltt tr.tm td{padding-top:12px;font-size:12.5px;font-weight:600;color:var(--jl-gray-600);border-left:0;position:static}
+.ltt tr.tm td.nm{position:sticky}
+.ltd{display:flex;gap:2px;padding:0 6px}
+.ltd button,.ltd span{width:16px;height:24px;border:0;border-radius:5px;background:var(--jl-gray-100);padding:0;font:inherit;font-size:11px;display:grid;place-items:center;color:var(--jl-gray-600)}
+.ltd button{cursor:pointer}
+.ltd button.a{background:var(--jl-orange)}
+.ltd button.v{background:repeating-linear-gradient(135deg,#fff 0 3px,#d8d8d8 3px 6px);box-shadow:inset 0 0 0 1.5px var(--jl-gray-600)}
+.ltd button.h{background:repeating-linear-gradient(135deg,#0a0a0b 0 3px,#6b6b6b 3px 6px);cursor:default}
+.ltd button:hover:not(:disabled){outline:2px solid var(--jl-black);outline-offset:1px}
+.ltd span.bz{background:var(--jl-gray-100);color:var(--jl-black);font-weight:600}
+.ltd span.busy{background:var(--warn-bg);color:var(--warn)}
+.ltd span.full{background:var(--bad-bg);color:var(--bad)}
+.ltf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.ltf label{display:grid;gap:4px;font-size:13px;color:var(--jl-gray-600)}
+.ltf input,.ltf select{font:inherit;font-size:14px;border:1.5px solid var(--jl-black);border-radius:999px;padding:6px 14px;background:#fff;color:var(--jl-black)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--jl-black);color:var(--jl-white);padding:8px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:#0a0a0b80;display:grid;place-items:center;padding:20px;z-index:5}
+.modal .box{background:var(--jl-white);border-radius:var(--jl-radius-card);padding:24px;max-width:460px;width:100%;display:grid;gap:14px}
+.modal input[type=text]{border:0;border-bottom:1.5px solid var(--jl-field);padding:6px 2px;font:inherit;width:100%}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 13V7a5 5 0 0 1 10 0v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>weekplanning</div>
+      <h1>Wie zit <em>wanneer</em> in De Kapel</h1>
+    </div>
+    <div style="display:grid;gap:8px;justify-items:end">
+      <div class="wkn"><button class="b" data-a="prev" aria-label="Vorige week">&larr;</button><div class="lbl" id="wk"></div><button class="b" data-a="next" aria-label="Volgende week">&rarr;</button></div>
+      <div class="sync"><button class="b sm" data-view="plan">Planning</button><button class="b sm" data-view="lt">Langetermijn</button><button class="b sm" data-view="tl">Teamleads</button><button class="b sm" data-a="now">Deze week</button><span class="sd" id="sd"></span><span id="sy">Verbinden...</span></div>
+    </div>
+  </header>
+  <section class="tile plan-only" aria-label="Korte briefing"><div class="sub" style="margin-top:0">Korte briefing</div><ul style="margin:0;font-size:15px;color:var(--jl-black)"><li>Vul je dagen voor de komende week uiterlijk woensdag in, in de week ervoor.</li><li>Powermarketeers: 1 vaste dag en 1 zelf te kiezen dag (flex), eventueel als twee halve dagen. Meer dan die 2 dagen kan alleen op aanvraag, voor Heel Hardinxveld Werkt.</li><li>Vrij, vakantie, vragen of ziek? Meld het bij Niels.</li><li>Urenregistratie doe je nog steeds in het JUST.LEAD TEAMS doc.</li></ul><a class="b sm" style="display:inline-block;margin-top:10px;text-decoration:none" href="https://docs.google.com/spreadsheets/d/1hk399OrikCKdxQUnnBL5yRnpr87e0Ziz/edit?gid=434297654#gid=434297654" target="_blank" rel="noopener">Open JUST.LEAD TEAMS doc &rarr;</a></section>
+
+  <div class="leg plan-only"><span style="color:var(--jl-black);font-weight:600">Oranje = aanwezig</span><span><i style="background:var(--jl-orange);border-radius:999px"></i>Vaste dag</span><span><i style="border:1.5px dashed var(--jl-black);background:var(--jl-orange);border-radius:999px"></i>Flexdag</span><span><i style="background:var(--jl-orange);box-shadow:inset 0 0 0 2px var(--jl-black);border-radius:999px"></i>Extra dag Heel Hardinxveld Werkt (HHW)</span><span><i style="background:#fff;border:1.5px solid var(--jl-black);border-radius:999px"></i>Extra dag aangevraagd</span><span><i style="background:#FFD3C2;border-radius:999px"></i>Op de zaak, geen klant</span><span><i style="background:repeating-linear-gradient(135deg,#fff 0 4px,#e0e0e0 4px 8px);border:1.5px solid var(--jl-gray-600);border-radius:999px"></i>Vrij</span></div>
+  <p class="note plan-only" style="margin:0">Klik op een lege dag in je eigen rij om je flexdag van deze week te kiezen. Klik nog een keer om hem weg te halen. Maximaal 8 tegelijk in De Kapel: een volle dag kun je niet kiezen. Teamleads passen hun eigen dagen aan door op hun vakje te klikken. De bezetting telt per dagdeel. Je flexdag mag je opdelen in twee halve dagen: zet bij Flexdag het dagdeel op ochtend of middag, kies een dag, en kies daarna de tweede helft (op dezelfde dag of een andere dag). Samen blijft het 1 vaste dag en 1 flexdag; meer kan alleen op aanvraag. Met "+ vrij" meld je een hele of halve vrije dag: je plek komt vrij en bovenaan het team zie je welke klant een dag mist.</p>
+
+  <div id="robar" class="robar" role="alert" hidden></div>
+  <div id="teams" class="plan-only" style="display:grid;gap:16px"></div>
+  <div id="tlview"></div>
+  <div id="ltview"><div id="ltform"></div><div id="ltgrid"></div></div>
+
+  <details class="panel plan-only" id="reqbox">
+    <summary><h2>Aanvragen extra dagen</h2><span id="reqcnt" class="st wait"></span></summary>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px"><span class="note">Extra dagen zijn 100% voor Heel Hardinxveld Werkt. Je teamlead zet er een vinkje bij. Onboarding aan de telefoon: €50 bonus, €25 voor jou en €25 voor de teampot.</span></div>
+    <div id="reqs"></div>
+  </details>
+  <details class="panel plan-only" id="offbox">
+    <summary><h2>Vrije dagen</h2></summary>
+    <div class="note">Hele en halve vrije dagen, vanaf deze week. Meld ze met "+ vrij" bij de persoon. Een teamlead vinkje is niet nodig.</div>
+    <div id="offs"></div>
+  </details>
+  <div id="calcbox" class="plan-only"></div>
+  <p class="note">Maandag 15:45 klantcase-overleg teamleads.</p>
+</div>
+<div id="mod"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const DAYS=['ma','di','wo','do','vr'], DL=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag'], CAP=8;
+// [naam, vaste rooster (''=afwezig, '*'=op de zaak), klant flexdag (''=geen flexdag)]
+const TEAMS=[
+ ['Niels',[['Niels',['*','Klop','Buto','Klop','Tsjecho'],''],['Yannick',['','Klop','','',''],'Klop'],['Steven',['','','','','Tsjecho'],'Buto']]],
+ ['Michiel',[['Michiel',['HHGorkum','','Verschoor','HHGorkum','HHGorkum'],''],['Sietske',['HHGorkum','','Verschoor','','Verschoor'],''],['Jesse',['HHGorkum','','','',''],'HHGorkum']]],
+ ['Dick',[['Dick',['Wouwse Hof','Kwakernaak','Wouwse Hof','*','Kwakernaak'],''],['Bart',['','','','','Kwakernaak'],'Kwakernaak'],['Stijn',['','','Wouwse Hof','',''],'Wouwse Hof']]]
+];
+const KL=[['Klop / Maxima','Klop','Niels',10000],['Tsjecho','Tsjecho','Niels',5000],['Buto','Buto','Niels',5000],
+ ['Houthandel Gorinchem','HHGorkum','Michiel',15000],['Verschoor','Verschoor','Michiel',7500],
+ ['Kwakernaak','Kwakernaak','Dick',10000],['Wouwse Hof','Wouwse Hof','Dick',10000]];
+const KLEUR=['#0A0A0B','#FFFFFF','#8C8C8C'];
+const PM={};TEAMS.forEach(([tl,rows])=>rows.slice(1).forEach(([n,d,f])=>PM[n]={tl,vast:d,flex:f}));
+/* wie een extra dag goedkeurt: teamlead voor powermarketeers, Dick voor Niels en Michiel, Niels voor Dick */
+const APPROVER={Niels:'Dick',Michiel:'Dick',Dick:'Niels'};
+/* vaste vrije dagen, elke week, tenzij een teamlead zijn vakje die week aanpast */
+const STDVRIJ={Michiel:['di']};
+const appr=n=>PM[n]?PM[n].tl:(APPROVER[n]||'?');
+/* Bezetting per week volgens tabblad Personeelsplanning (groen = aanwezig). h=hele dag, o=ochtend, m=middag, ''=niet aanwezig. Weken die hier staan volgen de sheet, andere weken het vaste rooster. */
+const SHEETWK={};
+/* Mensen uit de sheet die nog niet in de teams staan, ze tellen wel mee voor de bezetting van De Kapel. */
+const OVERIG={};
+const swOf=(n,wk=WK())=>(SHEETWK[wk]&&SHEETWK[wk][n])||null;
+
+let db=null, flex={}, extra=[], off={}, lead={}, flexPart={}, monday=mon(new Date()), view=(()=>{try{return location.hash==='#tl'?'tl':location.hash==='#lt'?'lt':'plan'}catch(e){return 'plan'}})();
+const LS='jl-weekplanning-v1';
+function mon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=x.getDay();x.setDate(x.getDate()+(w===0?1:w===6?2:1-w));return x}
+function iso(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=t.getUTCFullYear();const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return{y,w,k:y+'-W'+String(w).padStart(2,'0')}}
+const WK=()=>iso(monday).k;
+const dt=i=>{const d=new Date(monday);d.setDate(d.getDate()+i);return d};
+const fmt=d=>d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+const eur=v=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2000)}
+
+const extraOf=(n,wk=WK())=>extra.filter(r=>r.pm===n&&r.week===wk&&r.status!=='afgewezen');
+const eff=(n,d,wk=WK())=>d.map((c,i)=>{const r=lead[wk+'_'+n+'_'+DAYS[i]];return r?r.val:c});
+const wkDate=(wk,i)=>{const [y,w]=wk.split('-W').map(Number);const j4=new Date(y,0,4);return new Date(y,0,4-((j4.getDay()+6)%7)+(w-1)*7+i)};
+/* feestdagen: iedereen vrij */
+const HOL={'2026-12-25':'Eerste Kerstdag','2027-01-01':'Nieuwjaarsdag'};
+function holOf(i,wk=WK()){const [y,w]=wk.split('-W').map(Number);const j4=new Date(y,0,4);const d=new Date(y,0,4-((j4.getDay()+6)%7)+(w-1)*7+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return HOL[k]||''}
+const PT={'':'hele dag',o:'ochtend',m:'middag'};
+const halves=p=>p==='o'?[0]:p==='m'?[1]:[0,1];
+/* flexdag: per week 1 hele dag, ook te verdelen in 2 halve dagen. Opgeslagen als slots: [{day, part}] */
+const normSlots=r=>{if(!r)return[];const s=Array.isArray(r.slots)?r.slots:(r.day?[{day:r.day,part:r.part||''}]:[]);const m={};
+  s.forEach(x=>{if(!x||!DAYS.includes(x.day))return;m[x.day]=[...new Set([...(m[x.day]||[]),...halves(x.part||'')])]});
+  return DAYS.filter(d=>m[d]).map(d=>({day:d,part:m[d].length>=2?'':m[d][0]===0?'o':'m'}))};
+const flexSlots=(n,wk=WK())=>{const s=swOf(n,wk);if(s){const p=PM[n];if(!p||!p.flex)return[];return DAYS.map((d,k)=>s[k]&&!p.vast[k]?{day:d,part:s[k]==='h'?'':s[k]}:null).filter(Boolean)}return normSlots(flex[wk+'_'+n])};
+const slotOn=(n,day,wk=WK())=>flexSlots(n,wk).find(x=>x.day===day)||null;
+const flexLeft=(n,wk=WK())=>Math.max(0,2-flexSlots(n,wk).reduce((a,x)=>a+halves(x.part).length,0));
+/* dagdeel voor de volgende flexkeuze; met nog een halve dag over is dat altijd ochtend of middag */
+function pickPart(n){const left=flexLeft(n);let p=flexPart[n]||'';if(left<2&&p===''){const h=flexSlots(n).find(x=>x.part);p=h?(h.part==='o'?'m':'o'):'o'}return p}
+/* is persoon n in dagdeel h (0 ochtend, 1 middag) van dag i in De Kapel */
+function hv(n,ri,d,i,wk,h){
+  if(holOf(i,wk))return false;
+  const o=off[wk+'_'+n+'_'+DAYS[i]];
+  if(o&&halves(o.part||'').includes(h))return false;
+  {const s=swOf(n,wk);if(s){const x=s[i];return x==='h'||(x==='o'&&h===0)||(x==='m'&&h===1)}}
+  if(eff(n,d,wk)[i]!=='')return true;
+  if(ri>0){const x=slotOn(n,DAYS[i],wk);if(x&&halves(x.part).includes(h))return true}
+  if(extraOf(n,wk).some(r=>r.day===DAYS[i]&&halves(r.part||'').includes(h)))return true;
+  return false;
+}
+function present(i,wk=WK(),skip,part=''){
+  let best=0;
+  halves(part).forEach(h=>{let c=0;TEAMS.forEach(([tl,rows])=>rows.forEach(([n,d],ri)=>{if(n!==skip&&hv(n,ri,d,i,wk,h))c++}));const ov=OVERIG[wk];if(ov)Object.keys(ov).forEach(nm=>{const x=ov[nm][i];if(x==='h'||(x==='o'&&h===0)||(x==='m'&&h===1))c++});best=Math.max(best,c)});
+  return best;
+}
+
+/* opslag */
+let q=Promise.resolve(), dbWait=false, pend=[], canWrite=true;
+function local(){try{localStorage.setItem(LS,JSON.stringify({flex,extra,off,lead}))}catch(e){}}
+/* elke wijziging gaat via persist: gedeelde opslag als die er is, anders deze browser.
+   Wijzigingen van voor de verbinding worden bewaard en daarna alsnog verstuurd. */
+function persist(fn){
+  if(db){q=q.then(fn).then(()=>{},e=>{console.error(e);saveFail(e)})}
+  else{if(dbWait)pend.push(fn);local()}
+}
+function saveFail(e){
+  const c=e&&e.code;
+  if(c==='quota_exceeded'){toast('Opslaan mislukt: opslag is vol');return}
+  if(c==='unavailable'||c==='resource_exhausted'){toast('Opslaan mislukt, probeer het zo nog eens');return}
+  canWrite=false;sync('ro');toast('Niet opgeslagen: je hebt geen schrijfrechten');
+}
+function saveFlex(n,slots){
+  const id=WK()+'_'+n,wk=WK();slots=normSlots({slots});
+  if(slots.length)flex[id]={week:wk,pm:n,slots};else delete flex[id];render();
+  persist(()=>slots.length?db.doc('flex/'+id).set({week:wk,pm:n,slots}):db.doc('flex/'+id).delete());
+}
+function addFlex(n,day,part){
+  const left=flexLeft(n);
+  if(halves(part).length>left){toast(left?'Je hebt nog een halve flexdag over':'Je flexdag is al gekozen');return}
+  if(present(DAYS.indexOf(day),WK(),n,part)>=CAP){toast('Dat dagdeel is vol');return}
+  saveFlex(n,flexSlots(n).concat([{day,part}]));
+  toast(flexLeft(n)?'Halve flexdag gekozen, kies nog een halve dag':'Flexdag gekozen');
+}
+function removeFlex(n,day){saveFlex(n,flexSlots(n).filter(x=>x.day!==day));toast('Flexdag weggehaald')}
+function setLead(n,day,val){
+  const id=WK()+'_'+n+'_'+day;
+  const body={week:WK(),pm:n,day,val};
+  if(val===null)delete lead[id];else lead[id]=body;render();
+  persist(()=>val===null?db.doc('lead/'+id).delete():db.doc('lead/'+id).set(body));
+}
+function openLead(n,day){
+  const i=DAYS.indexOf(day),team=TEAMS.find(t=>t[0]===n),base=team[1][0][1],id=WK()+'_'+n+'_'+day;
+  const here=eff(n,base)[i]!=='',full=present(i,WK(),n)>=CAP;
+  const opts=KL.filter(k=>k[2]===n).map(k=>[k[1],k[0]]).concat([['*','Op de zaak, geen klant'],['','Niet aanwezig']]);
+  const m=document.getElementById('mod');
+  m.innerHTML=`<div class="modal" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mh"><h2 id="mh">${esc(n)}, ${DL[i]} ${fmt(dt(i))}</h2><p class="note" style="margin:0">Geldt alleen voor week ${iso(monday).w}. ${full&&!here?'De Kapel is die dag vol.':''}</p><div class="dpick">${opts.map(([v,l])=>`<button class="b" data-val="${esc(v)}" ${v!==''&&full&&!here?'disabled':''}>${esc(l)}</button>`).join('')}</div><div style="display:flex;gap:8px;justify-content:flex-end">${lead[id]?'<button class="b" data-reset="1">Terug naar vast rooster</button>':''}<button class="b" data-a="close">Annuleren</button></div></div></div>`;
+  m.onclick=e=>{const b=e.target.closest('[data-val],[data-reset],[data-a]');if(!b||b.disabled)return;
+    if(b.dataset.val!==undefined){setLead(n,day,b.dataset.val);m.innerHTML='';toast('Aangepast')}
+    else if(b.dataset.reset){setLead(n,day,null);m.innerHTML='';toast('Vast rooster hersteld')}
+    else if(b.dataset.a==='close'&&(e.target===b||b.tagName==='BUTTON')){m.innerHTML=''}};
+}
+function setOff(r){
+  const {id,...body}=r;off[id]=body;render();
+  persist(()=>db.doc('off/'+id).set(body));
+}
+function delOff(id){delete off[id];render();persist(()=>db.doc('off/'+id).delete())}
+function setReq(r){
+  const i=extra.findIndex(x=>x.id===r.id);if(i>=0)extra[i]=r;else extra.push(r);render();
+  const {id,...body}=r;persist(()=>db.doc('extra/'+id).set(body));
+}
+function delReq(id){extra=extra.filter(x=>x.id!==id);render();persist(()=>db.doc('extra/'+id).delete())}
+function sync(m){
+  if(m==='on'&&!canWrite)m='ro';
+  document.getElementById('sd').className='sd'+(m==='on'?' on':m==='local'?' local':m==='ro'?' ro':'');
+  document.getElementById('sy').textContent=m==='on'?'Gedeeld opgeslagen':m==='local'?'Alleen in deze browser':m==='ro'?'Alleen bekijken':m==='slow'?'Gedeelde planning nog niet bereikbaar':'Verbinden...';
+  const rb=document.getElementById('robar');
+  if(m==='ro'){rb.textContent='Je kunt deze planning op dit moment alleen bekijken. Wat je invult wordt niet bewaard. Vraag Dick om je via Delen toegang te geven als bijdrager (Contributor) of bewerker.';rb.hidden=false}
+  else if(m==='local'){rb.textContent='Gedeelde opslag is niet beschikbaar (niet ingelogd of geen toegang). Wat je invult blijft alleen in deze browser staan en zien anderen niet.';rb.hidden=false}
+  else rb.hidden=true;
+}
+async function boot(){
+  try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){flex=d.flex||{};extra=d.extra||[];off=d.off||{};lead=d.lead||{}}}catch(e){}
+  render();
+  const c=window.claude;if(!c||!c.use){sync('local');return}
+  dbWait=true;let d=null;
+  try{d=await c.use('db')}catch(e){console.error(e)}
+  dbWait=false;
+  if(!d){pend=[];sync('local');return}
+  db=d;flex={};extra=[];off={};lead={};render();
+  {const p=pend;pend=[];p.forEach(fn=>persist(fn))}
+  try{const u=await c.use('user');if(u&&(await u.can('data.write'))===false)canWrite=false}catch(e){}
+  sync(canWrite?'':'ro');
+  try{
+    let n=0;const t=setTimeout(()=>{if(n<4)sync('slow')},10000);
+    const ok=m=>{if(!m.fromCache&&++n===4){clearTimeout(t);sync('on')}};let a=0,b=0,c2=0,c3=0;
+    const err=e=>{console.error(e);clearTimeout(t);sync('slow')};
+    db.collection('flex').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());flex=o;if(!a&&!s.metadata.fromCache){a=1;ok(s.metadata)}render()},err);
+    db.collection('extra').onSnapshot(s=>{extra=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(!b&&!s.metadata.fromCache){b=1;ok(s.metadata)}render()},err);
+    db.collection('lead').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());lead=o;if(!c3&&!s.metadata.fromCache){c3=1;ok(s.metadata)}render()},err);
+    db.collection('off').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());off=o;if(!c2&&!s.metadata.fromCache){c2=1;ok(s.metadata)}render()},err);
+  }catch(e){console.error(e);sync('slow')}
+}
+
+/* weergave */
+function render(){
+  const w=iso(monday);document.getElementById('wk').textContent=`Week ${w.w} · ${fmt(dt(0))} t/m ${fmt(dt(4))}${SHEETWK[w.k]?' · volgens sheet':''}`;
+  const occ=DAYS.map((d,i)=>({mx:present(i),o:present(i,WK(),undefined,'o'),m:present(i,WK(),undefined,'m')}));
+  document.getElementById('teams').innerHTML=`<div class="tbl"><div class="occ"><div class="note" style="align-self:center">In De Kapel, max 8${OVERIG[WK()]?'<br>incl. '+Object.keys(OVERIG[WK()]).join(', '):''}</div>${occ.map((c,i)=>`<div style="display:grid;gap:6px;justify-items:start;align-content:start"><div class="occd">${DL[i]}<span class="occdt">${fmt(dt(i))}${holOf(i)?' · '+holOf(i):''}</span></div><div class="o ${c.mx>=CAP?'full':c.mx>=CAP-1?'busy':''}" style="display:inline-flex;gap:5px;align-items:center;padding:2px 10px;font-size:12.5px" title="In De Kapel: ochtend ${c.o}, middag ${c.m}, max ${CAP}"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 14c0-3.3 2.7-5 6-5s6 1.7 6 5z" fill="currentColor"/></svg>${c.mx}</div></div>`).join('')}<div></div></div></div>`+TEAMS.map(([tl,rows])=>{
+    const kl=KL.filter(k=>k[2]===tl);const kc={};kl.forEach((k,i)=>kc[k[1]]=KLEUR[i%KLEUR.length]);
+    const dot=c=>kc[c]?`<i class="dot" style="background:${kc[c]}"></i>`:'';
+    const chips=kl.map(k=>`<span class="chip"><i class="dot" style="background:${kc[k[1]]}"></i><b>${k[0]}</b><span>${k[3]/2500} dagen</span></span>`).join('');
+    const miss={};const wk0=WK();
+    rows.forEach(([n,d,f],ri)=>{
+      const add=(c,i,hs=[0,1])=>{const p=holOf(i,wk0)?hs.length:hs.filter(h=>hv(n,ri,d,i,wk0,h)).length;miss[c]=(miss[c]||0)+(hs.length-p)/2};
+      eff(n,d,wk0).forEach((c,i)=>{if(c&&c!=='*')add(c,i)});
+      if(ri>0&&f)flexSlots(n,wk0).forEach(x=>add(f,DAYS.indexOf(x.day),halves(x.part)));
+    });
+    const warn=Object.keys(miss).filter(c=>miss[c]>0).map(c=>{const k=kl.find(x=>x[1]===c);return `<span class="flag">${esc(k?k[0]:c)} mist ${String(miss[c]).replace('.',',')} ${miss[c]===1?'dag':'dagen'}</span>`}).join('');
+    const body=rows.map(([n,d,f],ri)=>{
+      const lead=ri===0, slots=lead?[]:flexSlots(n), left=lead?0:flexLeft(n), ex=extraOf(n);
+      const cells=eff(n,d).map((c,i)=>{
+        {const hn=holOf(i);if(hn)return `<td><div class="c off" title="${hn}">${hn} <span class="hf">iedereen vrij</span></div></td>`}
+        const ov=off[WK()+'_'+n+'_'+DAYS[i]];
+        if(ov&&!ov.part)return `<td><button class="c off" data-deloff="${WK()}_${n}_${DAYS[i]}" title="Klik om de vrije dag terug te draaien" style="cursor:pointer">vrij &times;</button></td>`;
+        const sfx=ov?` <span class="hf">${PT[ov.part]} vrij</span>`:'';
+        if(lead&&c===''){const e0=ex.find(r=>r.day===DAYS[i]);if(e0)return `<td><div class="c ex ${e0.status==='akkoord'?'':'req'}" title="${e0.status==='akkoord'?'Akkoord':'Wacht op '+appr(n)}">${e0.status==='akkoord'?'HHW extra':'HHW, wacht'}${e0.part?' '+PT[e0.part]:''}${sfx}</div></td>`}
+        if(lead){const sv=c===''&&(STDVRIJ[n]||[]).includes(DAYS[i]);const cls=sv?'off':c==='*'?'in':c?'v':'no';const lbl=sv?'vrij <span class="hf">standaard</span>':c==='*'?'op de zaak':c?dot(c)+esc(c):'+';return `<td><button class="c ${cls}" data-lead="${n}" data-day="${DAYS[i]}" style="cursor:pointer" aria-label="Dag aanpassen ${n} ${DL[i]}">${lbl}${sfx}</button></td>`}
+        {const sw=swOf(n);if(sw){const x=sw[i];const pl=x==='o'?' <span class="hf">ochtend</span>':x==='m'?' <span class="hf">middag</span>':'';
+          if(!x)return lead?'<td><div class="c no"></div></td>':'<td></td>';
+          if(c&&c!=='*')return `<td><div class="c v">${dot(c)}${esc(c)}${pl}${sfx}</div></td>`;
+          if(!lead&&slotOn(n,DAYS[i]))return `<td><div class="c fx" title="Flexdag volgens sheet" style="cursor:default">${dot(f)}${esc(f)}${pl}${sfx}</div></td>`;
+          return `<td><div class="c in">op de zaak${pl}${sfx}</div></td>`}}
+        if(c==='*')return `<td><div class="c in">op de zaak${sfx}</div></td>`;
+        if(c)return `<td><div class="c v pmv" title="Vaste dag">${dot(c)}${esc(c)} <span class="hf">vast</span>${sfx}</div></td>`;
+        if(lead)return '<td><div class="c no"></div></td>';
+        const e=ex.find(r=>r.day===DAYS[i]);
+        if(e)return `<td><div class="c ex ${e.status==='akkoord'?'':'req'}" title="${e.status==='akkoord'?'Akkoord':'Wacht op '+appr(n)}">${e.status==='akkoord'?'HHW extra':'HHW, wacht'}${e.part?' '+PT[e.part]:''}${sfx}</div></td>`;
+        const sl=lead?null:slotOn(n,DAYS[i]);
+        if(sl){
+          const other=sl.part?(sl.part==='o'?'m':'o'):'',canAdd=!!other&&left>0,fullO=canAdd&&present(i,WK(),n,other)>=CAP;
+          return `<td><div class="fxw"><button class="c fx" data-unflex="${n}" data-day="${DAYS[i]}" title="Klik om weg te halen" aria-label="Flexdag ${n} ${DL[i]} weghalen">${dot(f)}${esc(f)} <span class="hf">flex${sl.part?' '+PT[sl.part]:''}</span>${sfx}</button>${canAdd?`<button class="c pick half" data-flex="${n}" data-day="${DAYS[i]}" data-part="${other}" ${fullO?'disabled title="Vol"':''} aria-label="Ook ${PT[other]} flex ${n} ${DL[i]}">${fullO?PT[other]+' vol':'+ '+PT[other]}</button>`:''}</div></td>`;
+        }
+        if(!f||left===0)return '<td></td>';
+        const pp=pickPart(n),full=present(i,WK(),n,pp)>=CAP;
+        return `<td><button class="c pick" data-flex="${n}" data-day="${DAYS[i]}" data-part="${pp}" ${full?'disabled title="Vol"':''} aria-label="Flex ${pp?PT[pp]:'hele dag'} ${n} op ${DL[i]}">${full?'vol':pp?'+ '+PT[pp]:'+ flex'}</button></td>`;
+      }).join('');
+      const desc=slots.map(x=>DL[DAYS.indexOf(x.day)].toLowerCase()+(x.part?' '+PT[x.part]:'')).join(' + ');
+      const fcell=lead?'':swOf(n)?'<div class="note">volgens sheet</div>':f?(left===0?`<div class="note">flex ${desc}</div>`:left===1?`<div class="note">flex ${desc}</div><div class="note" style="color:var(--warn)">nog een halve dag kiezen</div>`:'<div class="note" style="color:var(--warn)">flexdag nog kiezen</div>'):'<div class="note">3 vaste dagen</div>';
+      const needFlex=!lead&&!!f&&left>0;
+      const xb=swOf(n)?'':`<button class="b sm" data-extra="${n}" ${needFlex?'disabled title="Kies eerst je hele flexdag (of twee halve). Extra dagen komen boven je 2 dagen."':''}>+ extra dag</button>`;
+      const pp=lead?'':pickPart(n);
+      const fs=(!lead&&f&&!swOf(n)&&left>0)?`<select class="b sm" data-fpart="${n}" aria-label="Dagdeel voor je flexkeuze, ${n}">${(left===2?['','o','m']:['o','m']).map(p=>`<option value="${p}" ${pp===p?'selected':''}>${p?'halve dag, '+PT[p]:'hele dag'}</option>`).join('')}</select>`:'';
+      const ob=`<button class="b sm" data-off="${n}">+ vrij</button>`;
+      const undo=Object.entries(off).filter(([id,r])=>r.week===WK()&&r.pm===n).map(([id,r])=>`<button class="b sm" data-deloff="${id}" title="Vrije dag terugdraaien">${r.day} ${r.part?PT[r.part]+' ':''}vrij &times;</button>`).join('');
+      return (ri===1?'<tr class="sep"><td colspan="7"><div></div></td></tr>':'')+`<tr class="${lead?'lead':''}"><td class="who"><b>${n}</b><small>${lead?'teamlead':'powermarketeer'}</small></td>${cells}<td>${fcell}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${fs}${xb}${ob}${undo}</div></td></tr>`;
+    }).join('');
+    return `<section class="team"><div class="th"><h3>${tl}<small>team ${tl}</small></h3><div class="chips">${chips}${warn}</div></div>
+     <div class="tbl" style="padding:10px 12px 12px"><table class="tg"><colgroup><col class="c0"><col><col><col><col><col><col></colgroup>
+     <thead><tr><th></th>${DL.map((d,i)=>`<th>${d} <span style="font-weight:400">${fmt(dt(i))}</span></th>`).join('')}<th>Flexdag</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+  }).join('');
+
+  document.querySelectorAll('#teams .tg tbody tr').forEach(tr=>{[...tr.children].forEach((td,k)=>{if(k>=1&&k<=5)td.dataset.d=DL[k-1]+' '+fmt(dt(k-1))})});
+  const list=extra.slice().sort((a,b)=>(a.status==='aangevraagd'?0:1)-(b.status==='aangevraagd'?0:1)||(b.week+DAYS.indexOf(b.day)).localeCompare(a.week+DAYS.indexOf(a.day)));
+  {const p=extra.filter(r=>r.status==='aangevraagd').length;const el=document.getElementById('reqcnt');el.textContent=p?p+' wacht op vinkje':'';el.style.display=p?'':'none'}
+  document.getElementById('reqs').innerHTML=list.length?list.map(r=>{const p={tl:appr(r.pm)};
+    return `<div class="req"><div class="rg"><b>${esc(r.pm)}</b> · ${esc(r.week.replace('-W',' week '))}, ${DL[DAYS.indexOf(r.day)]} ${fmt(wkDate(r.week,DAYS.indexOf(r.day)))} · Heel Hardinxveld Werkt<div class="note">teamlead ${p.tl}</div></div>
+     <label class="vk"><input type="checkbox" data-vk="${r.id}" ${r.status==='akkoord'?'checked':''}> <span>${r.status==='akkoord'?'Akkoord '+p.tl:'Vinkje '+p.tl}</span></label><button class="b sm" data-del="${r.id}">Verwijderen</button></div>`}).join(''):'<div class="note">Nog geen aanvragen.</div>';
+  const cur=iso(mon(new Date())).k;
+  const ol=Object.entries(off).map(([id,r])=>Object.assign({id},r)).filter(r=>r.week>=cur).sort((a,b)=>(a.week+DAYS.indexOf(a.day)).localeCompare(b.week+DAYS.indexOf(b.day)));
+  document.getElementById('offs').innerHTML=ol.length?ol.map(r=>`<div class="req"><div class="rg"><b>${esc(r.pm)}</b> · ${esc(r.week.replace('-W',' week '))}, ${DL[DAYS.indexOf(r.day)]} · ${r.part?PT[r.part]+' vrij':'hele dag vrij'}</div><button class="b sm" data-deloff="${r.id}">Verwijderen</button></div>`).join(''):'<div class="note">Geen vrije dagen gepland.</div>';
+  document.body.classList.toggle('tl',view==='tl');document.body.classList.toggle('lt',view==='lt');if(view==='tl')renderTL();else document.getElementById('tlview').innerHTML='';if(view==='lt')renderLT();putCalc('calcbox',false);
+}
+
+function openReq(n){
+  const base=(TEAMS.flatMap(t=>t[1]).find(r=>r[0]===n)||[0,[]])[1];
+  const busy=d=>eff(n,base)[d]!==''||!!slotOn(n,DAYS[d])||extraOf(n).some(r=>r.day===DAYS[d]);
+  let sel='',part='';
+  const draw=()=>{document.getElementById('mod').innerHTML=`<div class="modal" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Extra dag voor ${esc(n)}</h2>
+    <div class="c ex" style="justify-content:flex-start">Heel Hardinxveld Werkt</div><p class="note" style="margin:0">Week ${iso(monday).w}. Het gekozen dagdeel is voor Heel Hardinxveld Werkt. ${appr(n)} zet er een vinkje bij.</p>
+    <div class="dpick">${['','o','m'].map(p=>`<button class="b ${part===p?'fill':''}" data-part="${p}">${p?PT[p]:'Hele dag'}</button>`).join('')}</div><div class="dpick">${DAYS.map((d,i)=>{const full=present(i,WK(),n,part)>=CAP, b=busy(i);return `<button class="b ${sel===d?'or':''}" data-sel="${d}" ${full||b?'disabled':''}>${DL[i]}${full?' (vol)':b?' (bezet)':''}</button>`}).join('')}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" data-a="close">Annuleren</button><button class="b fill" data-a="send" ${sel?'':'disabled'}>Aanvragen</button></div></div></div>`;};
+  draw();
+  const m=document.getElementById('mod');
+  m.onclick=e=>{const b=e.target.closest('[data-sel],[data-a],[data-part]');if(!b)return;
+    if(b.dataset.sel){sel=b.dataset.sel;draw()}
+    else if(b.dataset.part!==undefined){part=b.dataset.part;if(sel&&present(DAYS.indexOf(sel),WK(),n,part)>=CAP)sel='';draw()}
+    else if(b.dataset.a==='close'&&(e.target===b||b.tagName==='BUTTON')){m.innerHTML=''}
+    else if(b.dataset.a==='send'&&sel){setReq({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pm:n,week:WK(),day:sel,part,status:'aangevraagd',at:new Date().toISOString()});m.innerHTML='';toast('Aangevraagd bij '+appr(n))}};
+}
+
+function calcHTML(eurOn){
+  const RATE=1250,WEEKS=4,wk0=WK(),got={};
+  TEAMS.forEach(([tl,rows])=>rows.forEach(([n,d,f],ri)=>{
+    const add=(c,i,hs=[0,1])=>{const p=holOf(i,wk0)?hs.length:hs.filter(h=>hv(n,ri,d,i,wk0,h)).length;got[c]=(got[c]||0)+p/2};
+    eff(n,d,wk0).forEach((c,i)=>{if(c&&c!=='*')add(c,i)});
+    if(ri>0&&f)flexSlots(n,wk0).forEach(x=>add(f,DAYS.indexOf(x.day),halves(x.part)));
+  }));
+  const nf=v=>String(v).replace('.',','),dg=v=>v===1?'dag':'dagen';
+  let bad=0,T=0,G=0,V=0;
+  const rows=KL.map(k=>{
+    const t=k[3]/WEEKS/(RATE/2),g=got[k[1]]||0,df=g-t;T+=t;G+=g;V+=k[3];if(df!==0)bad++;
+    const st=df===0?'<span class="okf">precies goed</span>':df<0?`<span class="flag">te weinig, ${nf(-df)} ${dg(-df)}</span>`:`<span class="flag">te veel, ${nf(df)} ${dg(df)}</span>`;
+    return `<tr><td><b>${esc(k[0])}</b><span class="who">team ${k[2]}</span></td>${eurOn?`<td class="num">${eur(k[3])}</td><td class="num">${eur(k[3])} ÷ ${WEEKS} = ${eur(k[3]/WEEKS)}</td>`:''}<td class="num">${nf(t)}</td><td class="num">${nf(g)}</td><td>${st}</td></tr>`;
+  }).join('');
+  const dT=G-T;
+  const tst=dT===0?'<span class="okf">precies goed</span>':dT<0?`<span class="flag">te weinig, ${nf(-dT)} ${dg(-dT)}</span>`:`<span class="flag">te veel, ${nf(dT)} ${dg(dT)}</span>`;
+  return `<details class="panel calc"><summary><h2>Calculatie: klantwaarde naar dagen</h2><span class="st ${bad?'wait':'ok'}">${bad?bad+(bad===1?' klant wijkt af':' klanten wijken af'):'alles precies goed'}</span></summary>
+    <div class="note">${eurOn?`Klantwaarde is per maand, een week is een kwart. ${eur(RATE)} per week is 2 dagen: 1 teamlead en 1 powermarketeer (${eur(RATE/2)} per persoondag). Voorbeeld Tsjecho: €5.000 ÷ 4 = €1.250 per week = 2 dagen.`:'1 teamlead en 1 powermarketeer samen zijn 2 dagen.'} Gepland telt vaste dagen en gekozen flexdagen. Een halve dag telt als 0,5, een vrije dag telt niet mee. Een flexdag die nog niet gekozen is, telt als te weinig.</div>
+    <div class="tbl"><table><thead><tr><th>Klant</th>${eurOn?'<th class="num">Per maand</th><th class="num">Per week</th>':''}<th class="num">Te leveren dagen</th><th class="num">Gepland week ${iso(monday).w}</th><th>Status</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td>Totaal</td>${eurOn?`<td class="num">${eur(V)}</td><td class="num">${eur(V/WEEKS)}</td>`:''}<td class="num">${nf(T)}</td><td class="num">${nf(G)}</td><td>${tst}</td></tr></tfoot></table></div></details>`;
+}
+function putCalc(id,eurOn){const el=document.getElementById(id);if(!el)return;const was=el.querySelector('details'),open=was&&was.open;el.innerHTML=calcHTML(eurOn);if(open)el.querySelector('details').open=true}
+function addOffMany(list){
+  list.forEach(r=>{const {id,...body}=r;off[id]=body;persist(()=>db.doc('off/'+id).set(body))});
+  render();
+}
+const LTW=16;
+function renderLT(){
+  const start=mon(new Date());
+  const weeks=[...Array(LTW)].map((_,k)=>{const d=new Date(start);d.setDate(d.getDate()+7*k);const t=iso(d);return{d,k:t.k,w:t.w}});
+  const people=[];TEAMS.forEach(([tl,rows])=>rows.forEach(([n,d],ri)=>people.push({n,d,ri,tl})));
+  const f=document.getElementById('ltform');
+  if(f&&!f.innerHTML){f.innerHTML=`<div class="panel"><h2 style="margin:0">Vakantie van tevoren ingeven</h2><div class="note" style="margin:0">Kies een persoon en een periode. Alle werkdagen in die periode worden vrij. Je kunt ook hieronder op losse dagen klikken. Nog een keer klikken haalt de vrije dag weg.</div><div class="ltf"><label>Wie<select id="ltp">${people.map(p=>`<option>${esc(p.n)}</option>`).join('')}</select></label><label>Van<input type="date" id="ltfrom"></label><label>T/m<input type="date" id="ltto"></label><button class="b fill" data-ltrange="1">Vakantie opslaan</button></div></div>`}
+  const head=weeks.map((w,k)=>`<th class="${k===0?'cur':''}"><b>wk ${w.w}</b>${fmt(w.d)}</th>`).join('');
+  let body='',lastTl='';
+  people.forEach(p=>{
+    if(p.tl!==lastTl){lastTl=p.tl;body+=`<tr class="tm"><td class="nm" colspan="${LTW+1}">Team ${esc(p.tl)}</td></tr>`}
+    body+=`<tr><td class="nm">${esc(p.n)}<small>${p.ri===0?'teamlead':''}</small></td>`+weeks.map(w=>{
+      return `<td class="wkc"><div class="ltd">`+DAYS.map((dn,i)=>{
+        const id=w.k+'_'+p.n+'_'+dn,o=off[id],hn=holOf(i,w.k);
+        const dd=new Date(w.d);dd.setDate(dd.getDate()+i);const lab=`${p.n}, ${DL[i]} ${fmt(dd)}`;
+        if(hn)return `<button class="h" disabled title="${esc(lab)}: ${hn}" aria-label="${esc(lab)}: ${hn}"></button>`;
+        const here=!o&&[0,1].some(h=>hv(p.n,p.ri,p.d,i,w.k,h));
+        const cl=o?'v':here?'a':'';
+        const st=o?(o.part?PT[o.part]+' vrij':(o.kind==='vakantie'?'vakantie':'vrij')):here?'aanwezig':'niet ingepland';
+        return `<button class="${cl}" data-ltoff="${id}" data-lw="${w.k}" data-ln="${esc(p.n)}" data-ld="${dn}" title="${esc(lab)}: ${st}" aria-label="${esc(lab)}: ${st}"></button>`;
+      }).join('')+`</div></td>`;
+    }).join('')+`</tr>`;
+  });
+  body+=`<tr class="tm"><td class="nm" colspan="${LTW+1}">In De Kapel (zonder flexdagen die nog gekozen moeten worden)</td></tr><tr><td class="nm">Aantal mensen</td>`+weeks.map(w=>`<td class="wkc"><div class="ltd">`+DAYS.map((dn,i)=>{const hn=holOf(i,w.k);const c=hn?0:present(i,w.k);return `<span class="bz ${c>=CAP?'full':c>=CAP-1?'busy':''}" title="${DL[i]}: ${c} van ${CAP}">${hn?'':c}</span>`}).join('')+`</div></td>`).join('')+`</tr>`;
+  document.getElementById('ltgrid').innerHTML=`<div class="leg"><span><i style="background:var(--jl-orange);border-radius:5px"></i>Aanwezig</span><span><i style="background:repeating-linear-gradient(135deg,#fff 0 3px,#d8d8d8 3px 6px);box-shadow:inset 0 0 0 1.5px var(--jl-gray-600);border-radius:5px"></i>Vrij of vakantie</span><span><i style="background:repeating-linear-gradient(135deg,#0a0a0b 0 3px,#6b6b6b 3px 6px);border-radius:5px"></i>Feestdag</span><span><i style="background:var(--jl-gray-100);border-radius:5px"></i>Niet ingepland</span><span>Elk blokje is een dag, van maandag tot vrijdag.</span></div><div class="ltwrap"><table class="ltt"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function setView(v){view=v;try{history.replaceState(null,'',v==='tl'?'#tl':v==='lt'?'#lt':location.pathname+location.search)}catch(e){}render()}
+function renderTL(){
+  const wk0=WK(),miss={};
+  TEAMS.forEach(([tl,rows])=>rows.forEach(([n,d,f],ri)=>{
+    const add=(c,i,hs=[0,1])=>{const p=holOf(i,wk0)?hs.length:hs.filter(h=>hv(n,ri,d,i,wk0,h)).length;miss[c]=(miss[c]||0)+(hs.length-p)/2};
+    eff(n,d,wk0).forEach((c,i)=>{if(c&&c!=='*')add(c,i)});
+    if(ri>0&&f)flexSlots(n,wk0).forEach(x=>add(f,DAYS.indexOf(x.day),halves(x.part)));
+  }));
+  let tot=0;
+  const html=TEAMS.map(([tl])=>{
+    const kl=KL.filter(k=>k[2]===tl);const s=kl.reduce((a,k)=>a+k[3],0);tot+=s;
+    return `<section class="team"><div class="th"><h3>${tl}<small>team ${tl}</small></h3><div class="chips"><span class="chip"><b>${eur(s)}</b><span>${s/2500} dagen</span></span></div></div><div class="tbl" style="padding:10px 12px 12px"><table><thead><tr><th>Klant</th><th class="num">Per maand</th><th class="num">Dagen</th><th class="num">Gemist week ${iso(monday).w}</th></tr></thead><tbody>${kl.map(k=>{const m=miss[k[1]]||0;return `<tr><td><b>${esc(k[0])}</b></td><td class="num">${eur(k[3])}</td><td class="num">${k[3]/2500}</td><td class="num">${m?`<span class="flag">${String(m).replace('.',',')} ${m===1?'dag':'dagen'}</span>`:'<span class="okf">geen</span>'}</td></tr>`}).join('')}</tbody></table></div></section>`;
+  }).join('');
+  const od=document.querySelector('#tlview details.calc'),oo=od&&od.open;
+  document.getElementById('tlview').innerHTML=`<p class="note" style="margin:0">Teamleadview met bedragen. De gewone planning toont alleen aantallen dagen.</p>`+html+calcHTML(true)+`<div class="tile or"><div class="v">${eur(tot)}</div><div class="l">Totaal alle teams, ${tot/2500} dagen</div></div>`;
+  if(oo)document.querySelector('#tlview details.calc').open=true;
+}
+function openOff(n){
+  let idx=0,d=[];TEAMS.forEach(([tl,rows])=>rows.forEach((r,ri)=>{if(r[0]===n){idx=ri;d=r[1]}}));
+  const can=i=>!off[WK()+'_'+n+'_'+DAYS[i]]&&[0,1].some(h=>hv(n,idx,d,i,WK(),h));
+  let sel='',part='';
+  const draw=()=>{document.getElementById('mod').innerHTML=`<div class="modal" data-a="close"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Vrije dag voor ${esc(n)}</h2>
+    <p class="note" style="margin:0">Week ${iso(monday).w}. Je plek in De Kapel komt vrij. Heeft een klant die dag tijd met jou, dan zie je dat bovenaan het team.</p>
+    <div class="dpick">${['','o','m'].map(p=>`<button class="b ${part===p?'fill':''}" data-part="${p}">${p?PT[p]+' vrij':'Hele dag vrij'}</button>`).join('')}</div>
+    <div class="dpick">${DAYS.map((x,i)=>`<button class="b ${sel===x?'or':''}" data-sel="${x}" ${can(i)?'':'disabled'}>${DL[i]}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" data-a="close">Annuleren</button><button class="b fill" data-a="send" ${sel?'':'disabled'}>Opslaan</button></div></div></div>`};
+  draw();
+  const m=document.getElementById('mod');
+  m.onclick=e=>{const b=e.target.closest('[data-sel],[data-a],[data-part]');if(!b)return;
+    if(b.dataset.sel){sel=b.dataset.sel;draw()}
+    else if(b.dataset.part!==undefined){part=b.dataset.part;draw()}
+    else if(b.dataset.a==='close'&&(e.target===b||b.tagName==='BUTTON')){m.innerHTML=''}
+    else if(b.dataset.a==='send'&&sel){setOff({id:WK()+'_'+n+'_'+sel,week:WK(),pm:n,day:sel,part});m.innerHTML='';toast('Vrije dag opgeslagen')}};
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||b.closest('#mod'))return;
+  if(b.dataset.a==='prev'){monday.setDate(monday.getDate()-7);render()}
+  else if(b.dataset.a==='next'){monday.setDate(monday.getDate()+7);render()}
+  else if(b.dataset.a==='now'){monday=mon(new Date());render()}
+  else if(b.dataset.view){setView(b.dataset.view)}
+  else if(b.dataset.ltoff){const id=b.dataset.ltoff;if(off[id])delOff(id);else setOff({id,week:b.dataset.lw,pm:b.dataset.ln,day:b.dataset.ld,part:'',kind:'vakantie'})}
+  else if(b.dataset.ltrange){
+    const who=document.getElementById('ltp').value,a=document.getElementById('ltfrom').value,z=document.getElementById('ltto').value;
+    if(!a||!z){toast('Kies een begin- en einddatum');return}
+    const pd=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+    let d=pd(a);const e=pd(z);if(e<d){toast('Einddatum ligt voor de begindatum');return}
+    const list=[];let guard=0;
+    while(d<=e&&guard++<400){const wd=(d.getDay()+6)%7;if(wd<5){const wk=iso(d).k;if(!holOf(wd,wk))list.push({id:wk+'_'+who+'_'+DAYS[wd],week:wk,pm:who,day:DAYS[wd],part:'',kind:'vakantie'})}d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
+    if(!list.length){toast('Geen werkdagen in die periode');return}
+    addOffMany(list);toast('Vakantie opgeslagen: '+list.length+(list.length===1?' dag':' dagen'));
+  }
+  else if(b.dataset.unflex){removeFlex(b.dataset.unflex,b.dataset.day)}
+  else if(b.dataset.flex!==undefined){addFlex(b.dataset.flex,b.dataset.day,b.dataset.part||'')}
+  else if(b.dataset.extra){openReq(b.dataset.extra)}
+  else if(b.dataset.lead){openLead(b.dataset.lead,b.dataset.day)}
+  else if(b.dataset.off){openOff(b.dataset.off)}
+  else if(b.dataset.deloff){delOff(b.dataset.deloff);toast('Vrije dag teruggedraaid')}
+  else if(b.dataset.ok||b.dataset.no){const r=extra.find(x=>x.id===(b.dataset.ok||b.dataset.no));if(r)setReq(Object.assign({},r,{status:b.dataset.ok?'akkoord':'afgewezen'}))}
+  else if(b.dataset.del){delReq(b.dataset.del)}
+});
+document.addEventListener('change',e=>{const fp=e.target.dataset&&e.target.dataset.fpart;if(fp){flexPart[fp]=e.target.value;render();return}const id=e.target.dataset&&e.target.dataset.vk;if(!id)return;const r=extra.find(x=>x.id===id);if(r){setReq(Object.assign({},r,{status:e.target.checked?'akkoord':'aangevraagd'}));toast(e.target.checked?'Akkoord':'Vinkje weggehaald')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('mod').innerHTML=''});
+window.addEventListener('hashchange',()=>{try{view=location.hash==='#tl'?'tl':location.hash==='#lt'?'lt':'plan'}catch(e){}render()});
+boot();
+</script>
+</body>
+</html>
