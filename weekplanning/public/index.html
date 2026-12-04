@@ -413,19 +413,45 @@ function present(i,wk=WK(),skip,part=''){
 }
 
 /* opslag */
-let q=Promise.resolve(), dbWait=false, pend=[], canWrite=true;
+let q=Promise.resolve(), dbWait=false, pend=[], canWrite=true, me='', wv=0, inflight=0;
+/* opslag op de eigen server (Cloudflare): /api/state lezen, /api/doc/<collectie>/<id> schrijven */
+function apiErr(r){const e=new Error('http '+r.status);e.code=r.type==='opaqueredirect'||r.status===401||r.status===403?'not_granted':r.status===413?'quota_exceeded':'unavailable';return e}
+async function apiCall(method,coll,id,body){
+  inflight++;
+  try{
+    let r;
+    try{r=await fetch('/api/doc/'+encodeURIComponent(coll)+'/'+encodeURIComponent(id),{method,credentials:'same-origin',redirect:'manual',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined})}
+    catch(e){const x=new Error('netwerk');x.code='unavailable';throw x}
+    if(!r.ok)throw apiErr(r);
+  }finally{inflight--}
+}
+const API={doc:path=>{const [c,id]=path.split('/');return{set:b=>apiCall('PUT',c,id,b),delete:()=>apiCall('DELETE',c,id)}}};
+async function loadState(){
+  const r=await fetch('/api/state',{credentials:'same-origin',redirect:'manual',cache:'no-store'});
+  if(!r.ok)throw apiErr(r);
+  const ct=r.headers.get('content-type')||'';if(!ct.includes('json')){const e=new Error('geen api');e.code='no_api';throw e}
+  return r.json();
+}
+function applyState(d){const st=d.state||{};flex=st.flex||{};lead=st.lead||{};off=st.off||{};extra=Object.entries(st.extra||{}).map(([id,v])=>Object.assign({id},v));if(d.email)me=d.email}
+/* elke 20 seconden (en bij terugkeren naar het tabblad) ophalen wat anderen hebben ingevuld */
+async function poll(){
+  if(!db||document.hidden)return;
+  const v0=wv;
+  try{const d=await loadState();if(wv!==v0||inflight>0)return;applyState(d);if(canWrite)sync('on');render()}
+  catch(e){if(e.code==='not_granted'){canWrite=false;sync('ro')}else sync('slow')}
+}
 function local(){try{localStorage.setItem(LS,JSON.stringify({flex,extra,off,lead}))}catch(e){}}
 /* elke wijziging gaat via persist: gedeelde opslag als die er is, anders deze browser.
    Wijzigingen van voor de verbinding worden bewaard en daarna alsnog verstuurd. */
 function persist(fn){
-  if(db){q=q.then(fn).then(()=>{},e=>{console.error(e);saveFail(e)})}
+  if(db){wv++;q=q.then(fn).then(()=>{},e=>{console.error(e);saveFail(e)})}
   else{if(dbWait)pend.push(fn);local()}
 }
 function saveFail(e){
   const c=e&&e.code;
   if(c==='quota_exceeded'){toast('Opslaan mislukt: opslag is vol');return}
   if(c==='unavailable'||c==='resource_exhausted'){toast('Opslaan mislukt, probeer het zo nog eens');return}
-  canWrite=false;sync('ro');toast('Niet opgeslagen: je hebt geen schrijfrechten');
+  canWrite=false;sync('ro');toast('Niet opgeslagen: log opnieuw in');
 }
 function saveFlex(n,slots){
   const id=WK()+'_'+n,wk=WK();slots=normSlots({slots});
@@ -470,33 +496,28 @@ function delReq(id){extra=extra.filter(x=>x.id!==id);render();persist(()=>db.doc
 function sync(m){
   if(m==='on'&&!canWrite)m='ro';
   document.getElementById('sd').className='sd'+(m==='on'?' on':m==='local'?' local':m==='ro'?' ro':'');
-  document.getElementById('sy').textContent=m==='on'?'Gedeeld opgeslagen':m==='local'?'Alleen in deze browser':m==='ro'?'Alleen bekijken':m==='slow'?'Gedeelde planning nog niet bereikbaar':'Verbinden...';
+  document.getElementById('sy').textContent=m==='on'?'Gedeeld opgeslagen'+(me?' · '+me:''):m==='local'?'Alleen in deze browser':m==='ro'?'Niet ingelogd':m==='slow'?'Server even niet bereikbaar':'Verbinden...';
   const rb=document.getElementById('robar');
-  if(m==='ro'){rb.textContent='Je kunt deze planning op dit moment alleen bekijken. Wat je invult wordt niet bewaard. Vraag Dick om je via Delen toegang te geven als bijdrager (Contributor) of bewerker.';rb.hidden=false}
-  else if(m==='local'){rb.textContent='Gedeelde opslag is niet beschikbaar (niet ingelogd of geen toegang). Wat je invult blijft alleen in deze browser staan en zien anderen niet.';rb.hidden=false}
+  if(m==='ro'){rb.textContent='Je bent niet (meer) ingelogd met een @just-lead.nl-account, dus wat je invult wordt niet bewaard. Herlaad de pagina om opnieuw in te loggen met Google.';rb.hidden=false}
+  else if(m==='local'){rb.textContent='Geen verbinding met de planningsserver. Wat je invult blijft alleen in deze browser staan en zien anderen niet.';rb.hidden=false}
+  else if(m==='slow'){rb.textContent='De server is even niet bereikbaar. Wat je ziet kan verouderd zijn; probeer het zo nog eens.';rb.hidden=false}
   else rb.hidden=true;
 }
 async function boot(){
   try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){flex=d.flex||{};extra=d.extra||[];off=d.off||{};lead=d.lead||{}}}catch(e){}
   render();
-  const c=window.claude;if(!c||!c.use){sync('local');return}
-  dbWait=true;let d=null;
-  try{d=await c.use('db')}catch(e){console.error(e)}
-  dbWait=false;
-  if(!d){pend=[];sync('local');return}
-  db=d;flex={};extra=[];off={};lead={};render();
-  {const p=pend;pend=[];p.forEach(fn=>persist(fn))}
-  try{const u=await c.use('user');if(u&&(await u.can('data.write'))===false)canWrite=false}catch(e){}
-  sync(canWrite?'':'ro');
+  if(location.protocol==='file:'){sync('local');return}
+  dbWait=true;
   try{
-    let n=0;const t=setTimeout(()=>{if(n<4)sync('slow')},10000);
-    const ok=m=>{if(!m.fromCache&&++n===4){clearTimeout(t);sync('on')}};let a=0,b=0,c2=0,c3=0;
-    const err=e=>{console.error(e);clearTimeout(t);sync('slow')};
-    db.collection('flex').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());flex=o;if(!a&&!s.metadata.fromCache){a=1;ok(s.metadata)}render()},err);
-    db.collection('extra').onSnapshot(s=>{extra=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(!b&&!s.metadata.fromCache){b=1;ok(s.metadata)}render()},err);
-    db.collection('lead').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());lead=o;if(!c3&&!s.metadata.fromCache){c3=1;ok(s.metadata)}render()},err);
-    db.collection('off').onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());off=o;if(!c2&&!s.metadata.fromCache){c2=1;ok(s.metadata)}render()},err);
-  }catch(e){console.error(e);sync('slow')}
+    const d=await loadState();
+    db=API;dbWait=false;applyState(d);sync('on');render();
+    const p=pend;pend=[];p.forEach(fn=>persist(fn));
+    setInterval(poll,20000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  }catch(e){
+    console.error(e);dbWait=false;pend=[];
+    if(e.code==='not_granted'){canWrite=false;flex={};extra=[];off={};lead={};render();sync('ro')}else sync('local');
+  }
 }
 
 /* weergave */

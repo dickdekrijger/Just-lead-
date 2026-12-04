@@ -13,11 +13,12 @@
 ## Wat staat hier
 - `adagent/` – de advertentie-agent (Meta, Google Ads, LinkedIn) met dashboard.
   Draait standaard in sandbox-modus (geen echte uitgaven).
-- `weekplanning/` – de weekplanning van De Kapel, één HTML-pagina die als
-  claude.ai-artifact draait (zie `weekplanning/README.md`).
+- `weekplanning/` – de weekplanning van De Kapel op Cloudflare (Pages + D1,
+  login via Cloudflare Access met Google, alleen @just-lead.nl). Zie
+  `weekplanning/README.md`.
 
 ## Testen
 - Agent: `pip install -r requirements.txt` en daarna `pytest`.
 - Demo: `python -m adagent demo`, dashboard: `python -m adagent serve`.
-- Weekplanning: `weekplanning/index.html` lokaal openen; zonder runtime bewaart
-  hij in de browser.
+- Weekplanning: in `weekplanning/` eerst `npm install`, dan `npm test`
+  (unittests) en `npm run test:e2e` (lokale server + twee browsers).
