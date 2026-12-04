@@ -1,0 +1,13 @@
+{
+  // Weekplanning De Kapel: https://weekplanning.justlead2025.workers.dev
+  "name": "weekplanning",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "account_id": "4fa2788c1a42218070c41d5da8f3be9d",
+  "build": { "command": "node scripts/build.mjs", "watch_dir": "public" },
+  "durable_objects": { "bindings": [{ "name": "PLANNING", "class_name": "Planning" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Planning"] }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}
