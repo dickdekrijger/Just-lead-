@@ -94,3 +94,20 @@ test('API: weigert zonder login, ander domein, onbekende collectie, andere herko
   assert.equal((await handle(new Request('https://planning.example.nl/api/state', { headers: { 'cf-access-jwt-assertion': await token() } }), { DB: db }, certs)).status, 401, 'zonder Access-instellingen alles dicht');
   assert.equal(db.docs.size, 0);
 });
+
+// Overzetten van de oude weekplanning (verzonnen gegevens)
+import { convert, toSql, normFlex } from '../src/importeer.js';
+test('import: oude flexdag wordt slots, rest blijft gelijk, ongeldig wordt overgeslagen', () => {
+  const oud = { rev: 7, state: {
+    flex: { '2026-W50_Voorbeeld': { week: '2026-W50', pm: 'Voorbeeld', day: 'di', part: 'o' }, 'kapot id!': { day: 'ma' } },
+    extra: { r1: { pm: 'Voorbeeld', week: '2026-W50', day: 'do', part: '', status: 'aangevraagd' } },
+    off: { '2026-W50_Voorbeeld_vr': { week: '2026-W50', pm: 'Voorbeeld', day: 'vr', part: 'm' } },
+    lead: {}, onbekend: { x: {} } } };
+  const { rows, skipped } = convert(oud);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(skipped, ['flex/kapot id!']);
+  assert.deepEqual(rows.find((r) => r.coll === 'flex').data, { week: '2026-W50', pm: 'Voorbeeld', slots: [{ day: 'di', part: 'o' }] });
+  assert.deepEqual(normFlex({ slots: [{ day: 'ma', part: 'o' }, { day: 'ma', part: 'm' }] }).slots, [{ day: 'ma', part: '' }]);
+  const sql = toSql([{ coll: 'extra', id: "a'b", data: { t: "it's" } }], '2026-12-07T00:00:00Z');
+  assert.ok(sql.includes("'a''b'") && sql.includes("it''s") && sql.includes('DO NOTHING'));
+});

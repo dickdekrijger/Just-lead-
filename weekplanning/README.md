@@ -21,7 +21,7 @@ vragen, ook voor het gratis abonnement.
 
 ## Eenmalig installeren
 
-Je hebt nodig: een Cloudflare-account, Node.js 20+, en beheerrechten in Google
+Je hebt nodig: het Cloudflare-account van Just.Lead. (inloggen met justlead@gmail.com), Node.js 20+, en beheerrechten in Google
 Workspace van just-lead.nl (voor de Google-login).
 
 1. **Database en project aanmaken**
@@ -64,6 +64,22 @@ Workspace van just-lead.nl (voor de Google-login).
 
 Eigen adres, bijvoorbeeld `planning.just-lead.nl`? Voeg het toe onder Pages →
 Custom domains, en ook als domein in dezelfde Access-applicatie.
+
+## Gegevens uit de oude weekplanning overzetten
+
+De eerdere versie (Worker `weekplanning`, inloggen met een teamcode) bewaarde
+dezelfde soorten gegevens. Overzetten gaat eenmalig, na stap 1 hierboven:
+
+```bash
+OUD_URL=https://weekplanning.<subdomein>.workers.dev OUD_TEAMCODE=<teamcode> node scripts/importeer-oud.mjs            # proefrun: telt alleen
+OUD_URL=https://weekplanning.<subdomein>.workers.dev OUD_TEAMCODE=<teamcode> node scripts/importeer-oud.mjs --remote   # echt overzetten
+```
+
+- Oude flexdagen worden omgezet naar het nieuwe formaat (halve dagen).
+- Wat al in de nieuwe database staat, wordt niet overschreven. Je kunt het
+  script dus veilig nog een keer draaien vlak voordat de oude versie uit gaat.
+- Alles komt in het logboek met als afzender `import-oude-weekplanning`.
+- De teamcode typ je alleen in je eigen terminal; hij staat nergens in de code.
 
 ## Automatisch live zetten
 
