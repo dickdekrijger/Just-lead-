@@ -12,5 +12,5 @@ ALLOWED_DOMAIN = "just-lead.nl"
 [[d1_databases]]
 binding = "DB"
 database_name = "jl-weekplanning"
-database_id = "00000000-0000-0000-0000-000000000000"  # vervangen door het id uit 'wrangler d1 create'
+database_id = "42849479-ec9a-4609-94ca-6f7fd38b5251"
 migrations_dir = "migrations"
