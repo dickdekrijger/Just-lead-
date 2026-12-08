@@ -498,7 +498,7 @@ function sync(m){
   document.getElementById('sd').className='sd'+(m==='on'?' on':m==='local'?' local':m==='ro'?' ro':'');
   document.getElementById('sy').textContent=m==='on'?'Gedeeld opgeslagen'+(me?' · '+me:''):m==='local'?'Alleen in deze browser':m==='ro'?'Niet ingelogd':m==='slow'?'Server even niet bereikbaar':'Verbinden...';
   const rb=document.getElementById('robar');
-  if(m==='ro'){rb.innerHTML='Je bent niet (meer) ingelogd met een @just-lead.nl-account, dus wat je invult wordt niet bewaard. <a href="/auth/login" style="color:inherit;font-weight:600">Opnieuw inloggen met Google</a>';rb.hidden=false}
+  if(m==='ro'){rb.innerHTML='Je bent niet (meer) ingelogd, dus wat je invult wordt niet bewaard. <a href="/" style="color:inherit;font-weight:600">Opnieuw inloggen</a>';rb.hidden=false}
   else if(m==='local'){rb.textContent='Geen verbinding met de planningsserver. Wat je invult blijft alleen in deze browser staan en zien anderen niet.';rb.hidden=false}
   else if(m==='slow'){rb.textContent='De server is even niet bereikbaar. Wat je ziet kan verouderd zijn; probeer het zo nog eens.';rb.hidden=false}
   else rb.hidden=true;

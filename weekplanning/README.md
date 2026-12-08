@@ -11,13 +11,17 @@ Draait op **Cloudflare**, live op https://jl-weekplanning.justlead2025.workers.d
 | Cloudflare D1 `jl-weekplanning` | alles wat er is ingevuld, plus een logboek (wie, wat, wanneer) |
 | Inloggen met Google | in de Worker zelf (`src/auth.js`); alleen geverifieerde `@just-lead.nl`-adressen |
 
+**Inloggen:** met de teamcode (Worker-geheim `TEAM_CODE`, krijg je van je
+teamlead). Je blijft 30 dagen ingelogd (ondertekend cookie). Google-login kan
+er later bij (zie hieronder); dan verschijnt ook de knop "Inloggen met Google".
 De Worker controleert bij **elk** verzoek, ook voor de pagina zelf, of er een
-geldige sessie is van een `@just-lead.nl`-adres. Inloggen gaat via Google
-(`/auth/login`). Google moet bevestigen dat het adres geverifieerd is en bij het
-Google Workspace-domein just-lead.nl hoort; gmail-adressen komen er niet in. De
-sessie is een ondertekend cookie dat 30 dagen geldig is. Zolang de
-Google-instellingen ontbreken, is alles dicht: de pagina toont "Nog even geduld"
-en de API geeft 401.
+geldige sessie is. Zonder `SESSION_SECRET` en een inlogmethode is alles dicht.
+
+Teamcode wijzigen (iedereen moet daarna opnieuw inloggen met de nieuwe code als
+je ook `SESSION_SECRET` vervangt):
+```bash
+npx wrangler secret put TEAM_CODE
+```
 
 Kosten: binnen de gratis laag van Cloudflare (Workers en D1).
 
@@ -25,11 +29,17 @@ Kosten: binnen de gratis laag van Cloudflare (Workers en D1).
 
 - D1-database `jl-weekplanning` aangemaakt en tabellen klaargezet.
 - Worker `jl-weekplanning` live op `jl-weekplanning.justlead2025.workers.dev`
-  (dicht tot de Google-login is ingesteld). Preview-URL's staan uit.
-- `SESSION_SECRET` is als Worker-geheim gezet. Nieuw geheim zetten logt
-  iedereen uit.
+  (werkt met de teamcode). Preview-URL's staan uit.
+- `SESSION_SECRET` en `TEAM_CODE` zijn als Worker-geheim gezet. Een nieuw
+  `SESSION_SECRET` logt iedereen uit.
+- Live getest: inloggen met de teamcode, flexdag opslaan, herladen, weghalen.
 
-## Google-login instellen (eenmalig)
+## Google-login erbij (optioneel, later)
+
+Kan via `wrangler` (stappen hieronder) of zonder terminal via `/setup`: zet
+eenmalig het geheim `SETUP_CODE`, dan kan iemand op `/setup` het Client ID en
+Client secret invullen (en de oude planning overzetten).
+
 
 1. Ga naar https://console.cloud.google.com en log in met een @just-lead.nl-account.
    Maak een project (bijv. `weekplanning`) of kies een bestaand project.

@@ -13,15 +13,21 @@ globs = ["**/*.html"]
 fallthrough = false
 
 [vars]
-# Inloggen met Google (zie README.md). Het Client ID is geen geheim.
+# Inloggen met Google (zie README.md). Leeg laten als je /setup gebruikt.
 GOOGLE_CLIENT_ID = ""
 ALLOWED_DOMAIN = "just-lead.nl"
 # Geheimen (NIET hier invullen, maar met 'npx wrangler secret put <NAAM>'):
 #   GOOGLE_CLIENT_SECRET  - van de OAuth-client in Google Cloud
 #   SESSION_SECRET        - willekeurige tekst van minstens 32 tekens
+#   SETUP_CODE            - code voor de instelpagina /setup (weghalen = /setup uit)
 
 [[d1_databases]]
 binding = "DB"
 database_name = "jl-weekplanning"
 database_id = "42849479-ec9a-4609-94ca-6f7fd38b5251"
 migrations_dir = "migrations"
+
+# Koppeling met de oude weekplanning (Worker 'weekplanning'), alleen voor het overzetten via /setup.
+[[services]]
+binding = "OUD"
+service = "weekplanning"

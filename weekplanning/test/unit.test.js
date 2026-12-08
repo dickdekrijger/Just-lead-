@@ -150,3 +150,16 @@ test('worker: dicht zonder instellingen, inlogscherm zonder sessie, pagina met s
   const uit = await go(CFG, '', '/auth/logout');
   assert.match(uit.headers.get('set-cookie'), /wp_sessie=; Path=\/; Max-Age=0/);
 });
+
+test('teamcode: goede code geeft sessie, foute code niet, zonder TEAM_CODE dicht', async () => {
+  const env = { SESSION_SECRET: SECRET, TEAM_CODE: 'voorbeeld-teamcode-123', ALLOWED_DOMAIN: 'just-lead.nl' };
+  const post = (code, e = env, origin) => worker.fetch(new Request('https://planning.example.nl/auth/code', { method: 'POST', headers: origin ? { origin } : {}, body: new URLSearchParams({ code }) }), e);
+  const goed = await post('voorbeeld-teamcode-123');
+  assert.equal(goed.status, 303);
+  const c = goed.headers.get('set-cookie').split(';')[0];
+  assert.equal((await worker.fetch(new Request('https://planning.example.nl/', { headers: { cookie: c } }), env)).status, 200);
+  assert.equal((await post('fout')).status, 401);
+  assert.equal((await post('voorbeeld-teamcode-123', env, 'https://kwaad.example')).status, 401);
+  assert.equal((await post('x', { SESSION_SECRET: SECRET })).status, 503);
+  assert.equal((await worker.fetch(new Request('https://planning.example.nl/'), env)).status, 401);
+});

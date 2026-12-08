@@ -27,7 +27,25 @@ export function domainOk(email, domain) {
   const d = String(domain || '').toLowerCase().replace(/^@/, '');
   return !!d && typeof email === 'string' && email.toLowerCase().endsWith('@' + d);
 }
-export const configured = (env) => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_SECRET && String(env.SESSION_SECRET).length >= 32);
+export const googleOn = (env) => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+// Open zodra er een sessiegeheim is en minstens één manier van inloggen (teamcode of Google).
+export const configured = (env) => !!(env.SESSION_SECRET && String(env.SESSION_SECRET).length >= 32 && (env.TEAM_CODE || googleOn(env)));
+export const TEAM_EMAIL = 'team@just-lead.nl';
+
+async function sameText(a, b) {
+  const h = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  let r = 0; for (let i = 0; i < x.length; i++) r |= x[i] ^ y[i];
+  return r === 0;
+}
+// Inloggen met de teamcode (TEAM_CODE). Geeft {email} of null.
+export async function codeLogin(request, env) {
+  if (!env.TEAM_CODE) return null;
+  const f = await request.formData().catch(() => null);
+  const code = String((f && f.get('code')) || '').trim();
+  if (!code || !(await sameText(code, env.TEAM_CODE))) return null;
+  return { email: TEAM_EMAIL };
+}
 
 export async function makeSession(email, secret, now = Date.now()) {
   const body = b64url(enc.encode(JSON.stringify({ e: email, x: now + SESSION_DAYS * 864e5 })));
