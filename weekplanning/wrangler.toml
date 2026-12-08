@@ -13,10 +13,12 @@ globs = ["**/*.html"]
 fallthrough = false
 
 [vars]
-# Na het instellen van Cloudflare Access invullen (geen geheimen):
-ACCESS_TEAM_DOMAIN = ""   # bijvoorbeeld "justlead.cloudflareaccess.com"
-ACCESS_AUD = ""           # "Application Audience (AUD) Tag" van de Access-applicatie
+# Inloggen met Google (zie README.md). Het Client ID is geen geheim.
+GOOGLE_CLIENT_ID = ""
 ALLOWED_DOMAIN = "just-lead.nl"
+# Geheimen (NIET hier invullen, maar met 'npx wrangler secret put <NAAM>'):
+#   GOOGLE_CLIENT_SECRET  - van de OAuth-client in Google Cloud
+#   SESSION_SECRET        - willekeurige tekst van minstens 32 tekens
 
 [[d1_databases]]
 binding = "DB"

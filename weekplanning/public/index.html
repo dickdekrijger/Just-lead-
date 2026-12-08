@@ -314,7 +314,7 @@ body.tl .plan-only,body.lt .plan-only{display:none!important}
     </div>
     <div style="display:grid;gap:8px;justify-items:end">
       <div class="wkn"><button class="b" data-a="prev" aria-label="Vorige week">&larr;</button><div class="lbl" id="wk"></div><button class="b" data-a="next" aria-label="Volgende week">&rarr;</button></div>
-      <div class="sync"><button class="b sm" data-view="plan">Planning</button><button class="b sm" data-view="lt">Langetermijn</button><button class="b sm" data-view="tl">Teamleads</button><button class="b sm" data-a="now">Deze week</button><span class="sd" id="sd"></span><span id="sy">Verbinden...</span></div>
+      <div class="sync"><button class="b sm" data-view="plan">Planning</button><button class="b sm" data-view="lt">Langetermijn</button><button class="b sm" data-view="tl">Teamleads</button><button class="b sm" data-a="now">Deze week</button><span class="sd" id="sd"></span><span id="sy">Verbinden...</span><a class="b sm" href="/auth/logout" style="text-decoration:none">Uitloggen</a></div>
     </div>
   </header>
   <section class="tile plan-only" aria-label="Korte briefing"><div class="sub" style="margin-top:0">Korte briefing</div><ul style="margin:0;font-size:15px;color:var(--jl-black)"><li>Vul je dagen voor de komende week uiterlijk woensdag in, in de week ervoor.</li><li>Powermarketeers: 1 vaste dag en 1 zelf te kiezen dag (flex), eventueel als twee halve dagen. Meer dan die 2 dagen kan alleen op aanvraag, voor Heel Hardinxveld Werkt.</li><li>Vrij, vakantie, vragen of ziek? Meld het bij Niels.</li><li>Urenregistratie doe je nog steeds in het JUST.LEAD TEAMS doc.</li></ul><a class="b sm" style="display:inline-block;margin-top:10px;text-decoration:none" href="https://docs.google.com/spreadsheets/d/1hk399OrikCKdxQUnnBL5yRnpr87e0Ziz/edit?gid=434297654#gid=434297654" target="_blank" rel="noopener">Open JUST.LEAD TEAMS doc &rarr;</a></section>
@@ -498,7 +498,7 @@ function sync(m){
   document.getElementById('sd').className='sd'+(m==='on'?' on':m==='local'?' local':m==='ro'?' ro':'');
   document.getElementById('sy').textContent=m==='on'?'Gedeeld opgeslagen'+(me?' · '+me:''):m==='local'?'Alleen in deze browser':m==='ro'?'Niet ingelogd':m==='slow'?'Server even niet bereikbaar':'Verbinden...';
   const rb=document.getElementById('robar');
-  if(m==='ro'){rb.textContent='Je bent niet (meer) ingelogd met een @just-lead.nl-account, dus wat je invult wordt niet bewaard. Herlaad de pagina om opnieuw in te loggen met Google.';rb.hidden=false}
+  if(m==='ro'){rb.innerHTML='Je bent niet (meer) ingelogd met een @just-lead.nl-account, dus wat je invult wordt niet bewaard. <a href="/auth/login" style="color:inherit;font-weight:600">Opnieuw inloggen met Google</a>';rb.hidden=false}
   else if(m==='local'){rb.textContent='Geen verbinding met de planningsserver. Wat je invult blijft alleen in deze browser staan en zien anderen niet.';rb.hidden=false}
   else if(m==='slow'){rb.textContent='De server is even niet bereikbaar. Wat je ziet kan verouderd zijn; probeer het zo nog eens.';rb.hidden=false}
   else rb.hidden=true;

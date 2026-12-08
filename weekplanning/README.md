@@ -9,41 +9,41 @@ Draait op **Cloudflare**, live op https://jl-weekplanning.justlead2025.workers.d
 |---|---|
 | Cloudflare Worker `jl-weekplanning` | de pagina (`public/index.html`, ingebouwd) en de API (`src/`) |
 | Cloudflare D1 `jl-weekplanning` | alles wat er is ingevuld, plus een logboek (wie, wat, wanneer) |
-| Cloudflare Access | inloggen met Google; alleen adressen op `@just-lead.nl` |
+| Inloggen met Google | in de Worker zelf (`src/auth.js`); alleen geverifieerde `@just-lead.nl`-adressen |
 
-De Worker controleert bij **elk** verzoek, ook voor de pagina zelf, of het
-Access-token geldig is en of het adres op `@just-lead.nl` eindigt. Zijn de
-Access-instellingen (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`) niet ingevuld, dan is
-alles dicht: de pagina toont "Nog even geduld" en de API geeft 401.
+De Worker controleert bij **elk** verzoek, ook voor de pagina zelf, of er een
+geldige sessie is van een `@just-lead.nl`-adres. Inloggen gaat via Google
+(`/auth/login`). Google moet bevestigen dat het adres geverifieerd is en bij het
+Google Workspace-domein just-lead.nl hoort; gmail-adressen komen er niet in. De
+sessie is een ondertekend cookie dat 30 dagen geldig is. Zolang de
+Google-instellingen ontbreken, is alles dicht: de pagina toont "Nog even geduld"
+en de API geeft 401.
 
-Kosten: binnen de gratis laag van Cloudflare (Workers, D1, en Zero Trust tot 50
-gebruikers). Bij het aanzetten van Zero Trust kan Cloudflare om betaalgegevens
-vragen, ook voor het gratis abonnement.
+Kosten: binnen de gratis laag van Cloudflare (Workers en D1).
 
 ## Wat al gedaan is
 
 - D1-database `jl-weekplanning` aangemaakt en tabellen klaargezet.
 - Worker `jl-weekplanning` live op `jl-weekplanning.justlead2025.workers.dev`
-  (dicht tot Access is ingesteld). Preview-URL's staan uit.
+  (dicht tot de Google-login is ingesteld). Preview-URL's staan uit.
+- `SESSION_SECRET` is als Worker-geheim gezet. Nieuw geheim zetten logt
+  iedereen uit.
 
-## Login instellen (eenmalig, in het dashboard)
+## Google-login instellen (eenmalig)
 
-1. **Zero Trust aanzetten**: dash.cloudflare.com (account justlead) → Zero Trust.
-   Kies een teamnaam (bijv. `justlead`) en het gratis abonnement.
-2. **Google als inlogmethode**: Zero Trust → Settings → Authentication → Login
-   methods → Add new → **Google Workspace** (of Google). In Google Cloud maak je
-   een OAuth-client (type Web application) met redirect-URL
-   `https://<teamnaam>.cloudflareaccess.com/cdn-cgi/access/callback`, en vult
-   Client ID en Client secret in bij Cloudflare.
-3. **Worker afschermen**: Workers & Pages → `jl-weekplanning` → Settings →
-   Domains & Routes → bij `workers.dev` → **Enable Cloudflare Access**. Open
-   daarna de Access-applicatie (Zero Trust → Access → Applications):
-   - Policy: **Allow**, Include → **Emails ending in** → `@just-lead.nl`;
-   - Login methods: alleen Google;
-   - kopieer de **Application Audience (AUD) Tag**.
-4. **Instellingen invullen** in `wrangler.toml` (geen geheimen):
-   `ACCESS_TEAM_DOMAIN = "<teamnaam>.cloudflareaccess.com"` en
-   `ACCESS_AUD = "<AUD Tag>"`. Daarna `npm run deploy`.
+1. Ga naar https://console.cloud.google.com en log in met een @just-lead.nl-account.
+   Maak een project (bijv. `weekplanning`) of kies een bestaand project.
+2. **Google Auth Platform → Branding / OAuth consent screen**: app-naam
+   "Weekplanning De Kapel", **Audience: Internal**. Dan kunnen alleen accounts uit
+   de Workspace van just-lead.nl inloggen.
+3. **Clients → Create client → Web application**:
+   - Authorized redirect URI: `https://jl-weekplanning.justlead2025.workers.dev/auth/callback`
+4. Zet het **Client ID** in `wrangler.toml` bij `GOOGLE_CLIENT_ID` (geen geheim).
+5. Zet het **Client secret** als geheim (komt niet in de repo):
+   ```bash
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+6. `npm run deploy`. Daarna open je de site en klik je op "Inloggen met Google".
 
 ## Opnieuw live zetten na een wijziging
 
