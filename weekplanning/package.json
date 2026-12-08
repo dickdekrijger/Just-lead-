@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler d1 migrations apply jl-weekplanning --local && wrangler pages dev",
-    "test": "node --test test/unit.test.js",
+    "dev": "wrangler d1 migrations apply jl-weekplanning --local && wrangler dev",
+    "test": "node --import ./test/register.mjs --test test/unit.test.js",
     "test:e2e": "node test/e2e.mjs",
-    "deploy": "wrangler d1 migrations apply jl-weekplanning --remote && wrangler pages deploy"
+    "deploy": "wrangler d1 migrations apply jl-weekplanning --remote && wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

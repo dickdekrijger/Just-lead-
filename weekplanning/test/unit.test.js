@@ -111,3 +111,21 @@ test('import: oude flexdag wordt slots, rest blijft gelijk, ongeldig wordt overg
   const sql = toSql([{ coll: 'extra', id: "a'b", data: { t: "it's" } }], '2026-12-07T00:00:00Z');
   assert.ok(sql.includes("'a''b'") && sql.includes("it''s") && sql.includes('DO NOTHING'));
 });
+
+// De Worker laat de pagina alleen zien aan ingelogde @just-lead.nl-adressen
+import worker from '../src/worker.js';
+test('worker: pagina dicht zonder Access-instellingen, zonder login of bij ander domein', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = certs;
+  try {
+    const go = async (env, headers = {}) => worker.fetch(new Request('https://planning.example.nl/', { headers }), env);
+    assert.equal((await go({})).status, 503);
+    const cfg = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, ALLOWED_DOMAIN: 'just-lead.nl' };
+    assert.equal((await go(cfg)).status, 401);
+    assert.equal((await go(cfg, { 'cf-access-jwt-assertion': await token({ email: 'x@gmail.com' }) })).status, 403);
+    const ok = await go(cfg, { 'cf-access-jwt-assertion': await token() });
+    assert.equal(ok.status, 200);
+    assert.ok((await ok.text()).includes('De Kapel'));
+    assert.equal((await worker.fetch(new Request('https://planning.example.nl/geheim', { headers: { 'cf-access-jwt-assertion': await token() } }), cfg)).status, 404);
+  } finally { globalThis.fetch = realFetch; }
+});

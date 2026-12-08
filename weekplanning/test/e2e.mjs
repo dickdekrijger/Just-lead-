@@ -1,4 +1,4 @@
-// Eind-tot-eindtest: start 'wrangler pages dev' met een lokale database en laat
+// Eind-tot-eindtest: start 'wrangler dev' met een lokale database en laat
 // twee browsers (twee collega's) de planning gebruiken. Verzonnen gegevens.
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ const PORT = 8799, BASE = `http://localhost:${PORT}`;
 const state = mkdtempSync(join(tmpdir(), 'wp-e2e-'));
 const run = (cmd) => execSync(cmd, { stdio: 'pipe' }).toString();
 run(`npx wrangler d1 migrations apply jl-weekplanning --local --persist-to ${state}`);
-const srv = spawn('npx', ['wrangler', 'pages', 'dev', '--port', String(PORT), '--persist-to', state, '--binding', 'DEV_EMAIL=test@just-lead.nl'], { stdio: 'pipe', detached: true });
+const srv = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--persist-to', state, '--var', 'DEV_EMAIL:test@just-lead.nl'], { stdio: 'pipe', detached: true });
 const stop = () => { try { process.kill(-srv.pid, 'SIGTERM'); } catch (e) {} };
 let log = ''; srv.stdout.on('data', (d) => (log += d)); srv.stderr.on('data', (d) => (log += d));
 const fail = (m) => { console.error('MISLUKT:', m); console.error(log.slice(-3000)); stop(); process.exit(1); };

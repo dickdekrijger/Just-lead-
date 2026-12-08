@@ -1,6 +1,6 @@
 # Weekplanning: tests bij elke wijziging, en automatisch live zetten op
 # Cloudflare zodra de wijziging op de standaardbranch staat.
-# Nodig als repository-secrets: CLOUDFLARE_API_TOKEN (rechten: Cloudflare Pages Edit + D1 Edit)
+# Nodig als repository-secrets: CLOUDFLARE_API_TOKEN (rechten: Workers Scripts Edit + D1 Edit)
 # en CLOUDFLARE_ACCOUNT_ID. Zonder die secrets wordt de deploy-stap overgeslagen.
 name: weekplanning
 on:
@@ -38,12 +38,10 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "Cloudflare-secrets ontbreken, deploy overgeslagen."; echo "go=no" >> "$GITHUB_OUTPUT"
-          elif grep -q '00000000-0000-0000-0000-000000000000' wrangler.toml; then
-            echo "database_id in wrangler.toml is nog niet ingevuld, deploy overgeslagen."; echo "go=no" >> "$GITHUB_OUTPUT"
           else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - if: steps.chk.outputs.go == 'yes'
         run: npm ci
       - if: steps.chk.outputs.go == 'yes'
         run: npx wrangler d1 migrations apply jl-weekplanning --remote
       - if: steps.chk.outputs.go == 'yes'
-        run: npx wrangler pages deploy --branch main
+        run: npx wrangler deploy

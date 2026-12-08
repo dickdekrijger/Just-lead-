@@ -13,7 +13,7 @@
 ## Wat staat hier
 - `adagent/` – de advertentie-agent (Meta, Google Ads, LinkedIn) met dashboard.
   Draait standaard in sandbox-modus (geen echte uitgaven).
-- `weekplanning/` – de weekplanning van De Kapel op Cloudflare (Pages + D1,
+- `weekplanning/` – de weekplanning van De Kapel op Cloudflare (Worker + D1,
   login via Cloudflare Access met Google, alleen @just-lead.nl). Zie
   `weekplanning/README.md`.
 

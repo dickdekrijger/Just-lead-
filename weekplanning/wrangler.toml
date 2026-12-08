@@ -1,7 +1,16 @@
-# Cloudflare Pages-project voor de weekplanning. Zie README.md voor de installatie.
+# Cloudflare Worker (met statische bestanden) voor de weekplanning. Zie README.md.
 name = "jl-weekplanning"
-pages_build_output_dir = "public"
+main = "src/worker.js"
 compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+# De pagina (public/index.html) wordt in de Worker ingebouwd; de Worker controleert
+# bij elk verzoek eerst de login, ook voor de pagina zelf.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = false
 
 [vars]
 # Na het instellen van Cloudflare Access invullen (geen geheimen):
